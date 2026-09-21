@@ -23,3 +23,8 @@ Thumbs.db
 *.swo
 archives/
 downloads/
+archives/
+archive/
+
+# Agent Internal Brain & Scratch
+brain/
