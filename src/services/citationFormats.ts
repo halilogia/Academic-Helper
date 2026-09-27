@@ -1,237 +1,28 @@
-import { CitationRecord, CitationStyle, Language, CitationAuthor } from "../types";
+import { CitationRecord, CitationStyle, Language } from '../types';
+import { formatArticle, formatBook } from './citationEntries';
 
 /**
- * Bibliography formatters (APA 7, MLA 9, Chicago 17) plus BibTeX / RIS export.
+ * Public entry point of the citation module: the style registry, the numbered
+ * styles, the shared `citeKey`, the BibTeX / RIS exporters and the HTML helpers
+ * used to preview a formatted citation.
  *
- * Rendered output uses a tiny markdown subset: `*text*` means italic.
- * The UI converts that to <i> before rendering.
+ * The per-style renderers live in `citationEntries.ts` and the author-name
+ * rules in `citationAuthors.ts`.
  */
-
-const NO_DATE: Record<Language, string> = { en: "n.d.", tr: "t.y." };
-const NO_AUTHOR: Record<Language, string> = { en: "No Author", tr: "Yazar Yok" };
-
-const pp = (pages: string) => pages.replace(/-+/g, "–");
-const ensureDot = (s: string) => (s.endsWith(".") ? s : `${s}.`);
-const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
-
-/** APA 7: Family, G. G. — list up to 20 authors, then "… Last". */
-const apaAuthors = (authors: CitationAuthor[]): string => {
-  const render = (a: CitationAuthor) => {
-    const initials = (a.given || "")
-      .split(/[\s-]+/)
-      .filter(Boolean)
-      .map((p) => `${p.charAt(0).toUpperCase()}.`)
-      .join(" ");
-    return initials ? `${a.family}, ${initials}` : a.family;
-  };
-
-  if (authors.length > 20) {
-    const first19 = authors.slice(0, 19).map(render).join(", ");
-    return `${first19}, . . . ${render(authors[authors.length - 1])}`;
-  }
-
-  if (authors.length === 1) return render(authors[0]);
-  if (authors.length === 2) return `${render(authors[0])}, & ${render(authors[1])}`;
-
-  const head = authors.slice(0, -1).map(render).join(", ");
-  return `${head}, & ${render(authors[authors.length - 1])}`;
-};
-
-/** Chicago: first author inverted, rest in natural order. */
-const chicagoAuthors = (authors: CitationAuthor[]): string => {
-  if (authors.length === 0) return "";
-  const [first, ...rest] = authors;
-  const lead = [first.family, first.given].filter(Boolean).join(", ");
-  const tail = rest.map((a) => [a.given, a.family].filter(Boolean).join(" ")).join(", ");
-  return tail ? `${lead}, and ${tail}` : lead;
-};
-
-/** MLA: first author inverted, 3+ authors collapse to "et al." */
-const mlaAuthors = (authors: CitationAuthor[]): string => {
-  if (authors.length === 0) return "";
-  if (authors.length === 1) return [authors[0].family, authors[0].given].filter(Boolean).join(", ");
-  if (authors.length === 2) {
-    return `${authors[0].family}, ${authors[0].given ?? ""}, and ${authors[1].family}`.trim();
-  }
-  return `${authors[0].family}, ${authors[0].given ?? ""}, et al`.trim();
-};
 
 /**
- * IEEE: initials precede the family name and are written without spaces
- * ("A. Yilmaz"); hyphenated given names keep the hyphen ("J.-P. Dupont").
- * More than two authors collapse to "et al.".
+ * Styles whose reference list is numbered, so a list position is rendered as
+ * `[n]`. See `formatCitation`.
  */
-const ieeeAuthors = (authors: CitationAuthor[]): string => {
-  if (authors.length === 0) return "";
-  const initials = (a: CitationAuthor) =>
-    (a.given || "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((token) => token.split("-").map((part) => `${part.charAt(0).toUpperCase()}.`).join("-"))
-      .join(" ");
-  const one = (a: CitationAuthor) => (initials(a) ? `${initials(a)} ${a.family}` : a.family);
-  if (authors.length === 1) return one(authors[0]);
-  if (authors.length === 2) return `${one(authors[0])} and ${one(authors[1])}`;
-  return `${one(authors[0])} et al.`;
-};
-
-/** DOI link preferred, otherwise the record URL. */
-const doiOrUrl = (r: CitationRecord) => (r.doi ? `https://doi.org/${r.doi}` : r.url || "");
-
-const formatArticle = (r: CitationRecord, style: CitationStyle, lang: Language): string => {
-  const year = r.year || NO_DATE[lang];
-  const link = doiOrUrl(r);
-
-  if (style === "mla9") {
-    const vol = r.volume ? `, vol. ${r.volume}` : "";
-    const no = r.issue ? `, no. ${r.issue}` : "";
-    const pages = r.pages ? `, pp. ${pp(r.pages)}` : "";
-    const date = r.year ? `, ${r.year}` : "";
-    return tidy(
-      [
-        `${mlaAuthors(r.authors)}.`,
-        `*${ensureDot(r.title)}*`,
-        r.container ? `*${r.container}*` : "",
-        `${vol}${no}${date}${pages}.`,
-        link,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-  }
-
-  if (style === "ieee") {
-    // IEEE orders the tail as vol. / no. / pp. / year, with the journal in italics.
-    const details = [
-      r.volume ? `vol. ${r.volume}` : "",
-      r.issue ? `no. ${r.issue}` : "",
-      r.pages ? `pp. ${pp(r.pages)}` : "",
-    ]
-      .filter(Boolean)
-      .join(", ");
-    const hasDetails = Boolean(details || r.year);
-    const tail = r.year
-      ? `${details ? `${details}, ` : ""}${r.year}.`
-      : details
-        ? `${details}.`
-        : r.container
-          ? ensureDot(r.container)
-          : "";
-    return tidy(
-      [
-        `${ieeeAuthors(r.authors)},`,
-        `“${r.title},”`,
-        r.container ? (hasDetails ? `*${r.container}*,` : `*${ensureDot(r.container)}*`) : "",
-        tail,
-        link,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-  }
-
-  if (style === "chicago17") {
-    const vol = r.volume ? ` ${r.volume}` : "";
-    const no = r.issue ? `, no. ${r.issue}` : "";
-    const pages = r.pages ? `: ${pp(r.pages)}` : "";
-    return tidy(
-      [
-        `${chicagoAuthors(r.authors)}.`,
-        `“${r.title}.”`,
-        r.container ? `*${r.container}*` : "",
-        `${vol}${no} (${year})${pages}.`,
-        link,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-  }
-
-  // APA 7
-  const authors = r.authors.length ? apaAuthors(r.authors) : NO_AUTHOR[lang];
-  const volIssue = r.volume
-    ? `*${r.volume}*${r.issue ? `(${r.issue})` : ""}`
-    : r.issue || "";
-  const tail = [volIssue, r.pages ? (lang === "tr" ? `s. ${pp(r.pages)}.` : `pp. ${pp(r.pages)}.`) : ""]
-    .filter(Boolean)
-    .join(", ");
-  return tidy(
-    [
-      `${authors} (${year}). ${r.title}.`,
-      r.container ? `*${r.container}*${tail ? "," : "."}` : "",
-      tail,
-      doiOrUrl(r),
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
-};
-
-const formatBook = (r: CitationRecord, style: CitationStyle, lang: Language): string => {
-  const year = r.year || NO_DATE[lang];
-  const isbn = r.isbn ? `ISBN ${r.isbn}.` : "";
-
-  if (style === "mla9") {
-    return tidy(
-      [
-        `${mlaAuthors(r.authors)}.`,
-        `*${ensureDot(r.title)}*`,
-        r.publisher ? `${r.publisher},` : "",
-        `${year}.`,
-        isbn,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-  }
-
-  if (style === "ieee") {
-    return tidy(
-      [
-        `${ieeeAuthors(r.authors)},`,
-        `*${ensureDot(r.title)}*`,
-        r.publisher ? `${r.publisher},` : "",
-        `${year}.`,
-        isbn,
-        doiOrUrl(r),
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-  }
-
-  if (style === "chicago17") {
-    return tidy(
-      [
-        `${chicagoAuthors(r.authors)}.`,
-        `*${r.title}*.`,
-        r.publisher ? `${r.publisher},` : "",
-        `${year}.`,
-        isbn,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    );
-  }
-
-  const authors = r.authors.length ? apaAuthors(r.authors) : NO_AUTHOR[lang];
-  return tidy(
-    [
-      `${authors} (${year}).`,
-      `*${ensureDot(r.title)}*`,
-      r.publisher ? `${r.publisher}.` : "",
-      isbn,
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
-};
+export const NUMBERED_STYLES: CitationStyle[] = ['ieee', 'gb7714'];
+export const isNumberedStyle = (style: CitationStyle): boolean => NUMBERED_STYLES.includes(style);
 
 /**
  * Renders a record in the requested style.
  *
- * `index` is only meaningful for IEEE, which is a numbered reference style:
- * when a list position is supplied the output is prefixed with `[n]`.
+ * `index` is only meaningful for the numbered reference styles (see
+ * `NUMBERED_STYLES`): when a list position is supplied the output is prefixed
+ * with `[n]`.
  */
 export const formatCitation = (
   r: CitationRecord,
@@ -240,7 +31,7 @@ export const formatCitation = (
   index?: number,
 ): string => {
   const body = r.kind === "book" ? formatBook(r, style, lang) : formatArticle(r, style, lang);
-  return style === "ieee" && typeof index === "number" ? `[${index}] ${body}` : body;
+  return isNumberedStyle(style) && typeof index === "number" ? `[${index}] ${body}` : body;
 };
 
 export const CITATION_STYLES: { id: CitationStyle; label: string }[] = [
@@ -248,6 +39,9 @@ export const CITATION_STYLES: { id: CitationStyle; label: string }[] = [
   { id: "mla9", label: "MLA 9" },
   { id: "chicago17", label: "Chicago 17" },
   { id: "ieee", label: "IEEE" },
+  { id: "harvard", label: "Harvard" },
+  { id: "turabian", label: "Turabian" },
+  { id: "gb7714", label: "GB/T 7714" },
 ];
 
 /** Builds a LaTeX-ready `.bib` file with unique citation keys. */

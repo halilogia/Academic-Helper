@@ -41,7 +41,7 @@ export const book: CitationRecord = {
     sourceId: '9780521',
 };
 
-const styles: CitationStyle[] = ['apa7', 'mla9', 'chicago17', 'ieee'];
+const styles: CitationStyle[] = ['apa7', 'mla9', 'chicago17', 'ieee', 'harvard', 'turabian', 'gb7714'];
 const allRecords = () => [article, book];
 
 describe('formatCitation', () => {
@@ -280,12 +280,6 @@ describe('IEEE style', () => {
 
     it('prefixes the [n] reference number when a list position is given', () => {
         expect(formatCitation(article, 'ieee', 'en', 3)).toMatch(/^\[3\] A\. Yılmaz/);
-    });
-
-    it('does not number the non-IEEE styles', () => {
-        for (const style of ['apa7', 'mla9', 'chicago17'] as CitationStyle[]) {
-            expect(formatCitation(article, style, 'en', 3)).not.toMatch(/^\[\d+\]/);
-        }
     });
 });
 

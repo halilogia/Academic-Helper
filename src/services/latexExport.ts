@@ -148,8 +148,25 @@ export interface LatexOptions {
 
 export const REFERENCES_BIB_FILE = 'references.bib';
 
-/** `\cite` needs a citation package; natbib works for both bibliography modes. */
+/** `\cite` needs a citation package; natbib works for every bibliography mode. */
 const citePreamble = (): string[] => ['\\usepackage{natbib}'];
+
+/**
+ * The `biblatex`/`natbib` style that matches each citation style. Only IEEE has
+ * a dedicated IEEE style; numbered styles map to `unsrt` and the author-date
+ * ones to `plainnat`.
+ */
+export const BIBLIOGRAPHY_STYLES: Record<CitationStyle, string> = {
+    apa7: 'plainnat',
+    mla9: 'plainnat',
+    chicago17: 'plainnat',
+    harvard: 'plainnat',
+    turabian: 'plainnat',
+    ieee: 'iee',
+    gb7714: 'unsrt',
+};
+
+export const bibliographyStyle = (style: CitationStyle): string => BIBLIOGRAPHY_STYLES[style];
 
 /** A single compilable document containing every enabled page. */
 export const workspaceToLatex = ({
@@ -165,13 +182,13 @@ export const workspaceToLatex = ({
     const hasLibrary = keys.length > 0;
     const bibliographyBlock = !hasLibrary
         ? null
-        : bibliography === 'file'
-          ? [
-              '% Citation keys: ' + keys.join(', '),
-              `\\bibliographystyle{${style === 'ieee' ? 'iee' : 'plainnat'}}`,
-              `\\bibliography{${REFERENCES_BIB_FILE.replace(/\.bib$/, '')}}`,
-          ].join('\n')
-          : bibliographyLatex(records, style);
+          : bibliography === 'file'
+            ? [
+                '% Citation keys: ' + keys.join(', '),
+                `\\bibliographystyle{${bibliographyStyle(style)}}`,
+                `\\bibliography{${REFERENCES_BIB_FILE.replace(/\.bib$/, '')}}`,
+              ].join('\n')
+            : bibliographyLatex(records, style);
 
     const blocks = [
         coverPageLatex(form),

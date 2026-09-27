@@ -148,6 +148,28 @@ test.describe('LaTeX citation keys', () => {
 
         expect(content).toContain('\\bibliographystyle{iee}');
     });
+
+    test('maps GB/T 7714 to the unsrt bibliography style', async ({ page }) => {
+        await page.getByTestId('citation-style-select').selectOption('gb7714');
+        await page.getByTestId('bibliography-mode').selectOption('file');
+
+        const downloadPromise = page.waitForEvent('download');
+        await page.getByTestId('download-latex').click();
+        const { content } = await saveDownloadedText(page, await downloadPromise, 'gbt.tex');
+
+        expect(content).toContain('\\bibliographystyle{unsrt}');
+    });
+
+    test('maps an author-date style to plainnat', async ({ page }) => {
+        await page.getByTestId('citation-style-select').selectOption('turabian');
+        await page.getByTestId('bibliography-mode').selectOption('file');
+
+        const downloadPromise = page.waitForEvent('download');
+        await page.getByTestId('download-latex').click();
+        const { content } = await saveDownloadedText(page, await downloadPromise, 'natbib.tex');
+
+        expect(content).toContain('\\bibliographystyle{plainnat}');
+    });
 });
 
 test.describe('workspace sync', () => {

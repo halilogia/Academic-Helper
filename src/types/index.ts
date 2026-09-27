@@ -1,7 +1,7 @@
 export type Language = 'en' | 'tr';
 
 /** Supported bibliography styles. */
-export type CitationStyle = 'apa7' | 'mla9' | 'chicago17' | 'ieee';
+export type CitationStyle = 'apa7' | 'mla9' | 'chicago17' | 'ieee' | 'harvard' | 'turabian' | 'gb7714';
 
 export type CitationKind = 'article' | 'book';
 

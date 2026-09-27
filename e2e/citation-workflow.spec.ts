@@ -43,6 +43,48 @@ test.describe('citation library import', () => {
         await expect(items.nth(1)).toContainText('[2] I. Kant');
     });
 
+    test('offers every registered style', async ({ page }) => {
+        await importFixture(page);
+        const options = page.getByTestId('citation-style-select').locator('option');
+        await expect(options).toHaveText([
+            'APA 7',
+            'MLA 9',
+            'Chicago 17',
+            'IEEE',
+            'Harvard',
+            'Turabian',
+            'GB/T 7714',
+        ]);
+    });
+
+    test('renders Harvard without a reference number', async ({ page }) => {
+        await importFixture(page);
+        await page.getByTestId('citation-style-select').selectOption('harvard');
+
+        const items = page.locator('[data-testid="citation-import"] ol li button');
+        await expect(items.first()).toContainText('Yılmaz, A. and Kaya, E. (2021)');
+        await expect(items.first()).not.toContainText('[1]');
+    });
+
+    test('numbers GB/T 7714 and marks the document type', async ({ page }) => {
+        await importFixture(page);
+        await page.getByTestId('citation-style-select').selectOption('gb7714');
+
+        const items = page.locator('[data-testid="citation-import"] ol li button');
+        await expect(items.first()).toContainText('[1] YILMAZ A, KAYA E. A Study of Logic[J]');
+        await expect(items.nth(1)).toContainText('[2] KANT I. Critique of Pure Reason[M]');
+        // GB/T 7714 uses a plain hyphen in the page range.
+        await expect(items.first()).toContainText('45-67');
+    });
+
+    test('formats a Turabian bibliography entry', async ({ page }) => {
+        await importFixture(page);
+        await page.getByTestId('citation-style-select').selectOption('turabian');
+        await expect(page.locator('[data-testid="citation-import"] ol li button').first()).toContainText(
+            'Yılmaz, Ahmet, and Elif Kaya',
+        );
+    });
+
     test('promotes the selected entry to the citation output', async ({ page }) => {
         await importFixture(page);
 
