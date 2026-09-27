@@ -1,4 +1,4 @@
-# 📜 Changelog & Roadmap - Academic Helper
+﻿# 📜 Changelog & Roadmap - Academic Helper
 
 Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağısı** hâlâ açık olan işlerin listesi. Tamamlanan her madde aşağıdan kalkar ve yukarıya yazılır; ayrı bir roadmap dosyası tutulmaz.
 
@@ -23,14 +23,20 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - GitHub Actions CI (`.github/workflows/ci.yml`) running `npm ci` + `typecheck` + `lint` + unit + e2e on every push and pull request, plus `.npmrc` pinning `legacy-peer-deps=true` so installs match the lockfile.
 - `data-testid` hooks (`logo-input`, `citation-import-input`, `university-preset`) so e2e tests never rely on element type or UI language.
 
-### Added
 - **Document language, separate from the interface language.** A selector in the header decides the language of the *cover and the exported document*: it drives the cover defaults on a new/reset document and picks the LaTeX `babel` package (`\selectlanguage{turkish}` / `\selectlanguage{english}`). A Turkish student can now work in an English interface and the other way round. Persisted under `academicHelperContentLang` and carried in the workspace snapshot and share links.
 - **Keyboard-first controls:** the reset dialog is a real modal (`role="dialog"`, `aria-modal`, labelled and described) that takes focus on open, cycles Tab and Shift+Tab inside itself, closes on Escape and returns focus to the button that opened it.
 - **Announced feedback:** the status banner is a permanent `role="status"` live region with `aria-atomic`, so a message that appears is actually announced instead of arriving together with its own container.
 - **Reachable file pickers:** the logo, bibliography and workspace inputs are `sr-only` instead of `display: none`, so they can receive focus, and their labels show a focus ring through `has-[:focus-visible]`. A shared `FileInputButton` keeps the three of them consistent.
 - Arrow keys, Home and End walk the imported bibliography list; the icon-only header controls carry `aria-label`s; a global `:focus-visible` outline is the backstop for anything that relies on the browser default.
 - `e2e/accessibility.spec.ts` — 15 tests pinning the focus trap, the Escape/restore behaviour, the live region, the keyboard-reachable pickers, the arrow-key list navigation and the document language end to end.
-- **Three more citation styles — Harvard, Turabian and GB/T 7714.** Harvard and Turabian are author-date styles; GB/T 7714 is a numbered reference list, so it renders `[n]` exactly like IEEE and is registered in `NUMBERED_STYLES`. GB/T 7714 output upper-cases the surname, drops the dots from the initials, appends the `[J]` / `[M]` document-type marker and uses a plain hyphen in page ranges.
+- **Rich text abstract** (`RichTextEditor` + `src/services/richText.ts`): bold, italic, underline, bulleted and numbered lists, headings, quote, superscript/subscript and line breaks. The formatting survives all three outputs — the printed page, the LaTeX export (`\textbf`, `\emph`, `itemize`, …) and the snapshot — because every conversion works on the same sanitised subset.
+- **An HTML allowlist sanitiser for the whole surface.** The abstract HTML ends up in the print stack, the LaTeX file and the share link, so it is reduced to a known subset (`sanitizeRichText`) before it is stored, rendered or converted. Scripts, event handlers, `javascript:` URLs, SVG and MathML are dropped; over-long input degrades to escaped plain text rather than being cut mid-tag.
+- **Pasted markup is inserted as plain text.** A browser puts pasted HTML into the live DOM as it is, so an `onerror` payload would run before the value was ever sanitised; the toolbar is now the only way markup gets in.
+- **Academic style checker** (`StyleChecker`): reports double spaces, spaces before punctuation, missing spaces after punctuation, repeated words, straight quotes, hyphens used as dashes, trailing whitespace and over-long sentences, each with an excerpt. The mechanical ones can be fixed in one click; a long sentence is only reported, because shortening it is the writer's call.
+- **Smart reference scanner** (`ReferenceScanner` + `referenceParser.ts` + `pdfText.ts`): upload a PDF or paste a reference list and get citation records. It recognises the shapes produced by the styles the app already renders — APA, MLA, Chicago, Turabian, IEEE, Harvard and GB/T 7714 — and falls back to keeping the whole entry as a title rather than dropping it.
+- **PDF text extraction in the browser.** `pdfjs-dist` is imported dynamically, so it never lands in the main bundle (a 431 kB lazy chunk plus a separate worker asset) and never runs under jsdom. The file is never uploaded anywhere.
+- 52 new unit tests for the sanitiser, the LaTeX conversion, the style checker and the reference parser, plus `e2e/editor-scanner.spec.ts` (15 tests) and an `e2e/fixtures/references.pdf` with a real text layer.
+- `src/i18n/en.ts` and `src/i18n/tr.ts` split out of `i18n.ts`, which had outgrown the 300-line lint ceiling.
 - `BIBLIOGRAPHY_STYLES` maps each citation style to the `natbib` / `biblatex` style used by the LaTeX export (`iee` for IEEE, `unsrt` for the other numbered style, `plainnat` for the author-date ones) instead of the previous IEEE-or-plainnat guess.
 - `citationFormats.ts` split into `citationAuthors.ts` (the per-style author-name rules) and `citationEntries.ts` (the per-style renderers), keeping every file under the 300-line lint ceiling; `citationFormats.ts` stays the public entry point.
 - Style-specific expectations moved to `src/services/__tests__/citationStyles.test.ts`, and the numbered-style contract (`NUMBERED_STYLES`, `[n]` only when a list position is given) is now pinned by its own tests.
@@ -58,7 +64,7 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - LaTeX `\&`-style escapes in a BibTeX title are no longer flagged as a useless escape by the linter.
 
 ### Notes
-`[Unreleased]` closes v1.1.0 and v1.2.0 in full, plus the LaTeX citation keys, the CSL / BibLaTeX field support, the Harvard / Turabian / GB-T 7714 styles, the accessibility pass and the separate document language. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
+`[Unreleased]` closes v1.1.0, v1.2.0 and v2.0.0 in full, plus the LaTeX citation keys, the CSL / BibLaTeX field support, the Harvard / Turabian / GB-T 7714 styles, the accessibility pass, the separate document language, the rich text abstract with the style checker, and the smart reference scanner. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
 
 ## [1.0.0] - 2026-08-25
 ### Added
@@ -78,21 +84,18 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 
 Buradaki maddeler **henüz yapılmamış** işlerdir; tamamlananlar yukarıdaki sürüm notlarına taşınır ve buradan silinir.
 
-Durum: `main` — 1.0.0 yayınlandı, v1.1.0 ve v1.2.0 kapandı, aşağıdaki maddeler açık.
-
-### 🌟 Uzun Dönem (v2.0.0)
-
-- [ ] **Akademik Rapor Düzenleyici:** Zengin metin editörü ve akademik stil denetleyicisi.
-- [ ] **Akıllı Referans Tarayıcı:** PDF yükleyerek içindeki kaynakçayı otomatik çıkaran AI destekli ayrıştırıcı.
+Durum: `main` — 1.0.0 yayınlandı; v1.1.0, v1.2.0 ve v2.0.0 kapandı, aşağıdaki maddeler açık.
 
 ### 🔧 Yeni Adaylar
 
 - [ ] **Kaynakça listesi düzenleme:** İçe aktarılan kayıtlar üzerinde arama, sıralama ve tek kaydı silme; toplu dışa aktarımda yalnızca seçili kayıtlar.
 - [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları, sayfa numaralandırma.
 - [ ] **İçindekiler otomatik doldurma:** Başlıklardan ve eklenen bölümlerden sayfa numaralarını hesaplama.
+- [ ] **Kaynak tarayıcıyı genişletme:** Tarayıcı şu an APA/MLA/Chicago/Turabian/IEEE/Harvard/GB-T 7714 kalıplarını tanıyor; sütunlu ve çok dilli kaynakça listeleri için iyileştirme.
 
 ### 📌 Karar Notları
 
 - **Bulut senkronizasyonu bilinçli olarak hesapsız bırakıldı.** Uygulama sunucusuz çalışıyor ve mimari ilkesi veriyi tarayıcıdan çıkarmamak. Cihazlar arası taşıma JSON dosyası ve link ile çözülüyor. Gerçek bir hesap/veritabanı katmanı istenirse bu, mimari bir karar ve ayrı bir sürüm olmalı.
-- **Çoklu sayfa desteği şu an elle içerikli.** Özet ve içindekiler metni kullanıcı tarafından giriliyor; zengin metin editörü v2.0.0'ın konusu.
+- **Kaynak tarayıcı yerelde çalışıyor, "AI" yok.** `pdfjs-dist` ile metin çıkarılıyor ve kalıp tanıma yapılıyor; hiçbir istek dışarı çıkmıyor, anahtar saklanmıyor. Bu, sunucusuz ilkenin bir sonucu ve kasıtlı bir seçim.
+- **Çoklu sayfa desteği elle içerikli.** Özet ve içindekiler metni kullanıcı giriyor; özet artık zengin metin destekliyor, ancak tam bir belge düzenleyicisi yok.
 - **Arayüz dili ile belge dili ayrıdır.** `academicHelperLang` arayüzü, `academicHelperContentLang` kapağı ve dışa aktarılan `.tex` dosyasını yönetir. Belge dili yalnızca sıfırlama/yeni belge varsayılanlarını ve LaTeX `babel` paketini etkiler; yazılmış içeriği değiştirmez.

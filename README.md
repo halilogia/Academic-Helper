@@ -14,6 +14,9 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Üniversite Şablonları:** ODTÜ, Hacettepe, Gazi, İTÜ, Boğaziçi, Marmara, İstanbul ve Ege için hazır üniversite adı ve şehir şablonları.
 - **Çoklu Sayfa Desteği:** Kapak sayfasına ek olarak isteğe bağlı **Özet** ve **İçindekiler** sayfaları ekleyin; PDF her sayfa için ayrı bir A4 yaprağına yerleşir.
 - **LaTeX Dışa Aktarma:** Hazırlanan belgenin tamamını (kapak + özet + içindekiler + kaynakça) derlenebilir bir `.tex` dosyası olarak indirin veya panoya kopyalayın. Kaynakça `.tex` içine gömülü ya da `references.bib` olarak ayrı dosyaya yazılabilir; metin içine `[@anahtar]` yazarak `\cite{...}` üretin, anahtarlar panelde listelenir.
+- **Zengin Metin Özeti:** Özet sayfası kalın/italik/altı çizili, madde listeleri, başlıklar ve üst-alt simge destekleyen bir düzenleyici ile yazılır; biçimlendirme basılı sayfada, LaTeX çıktısında ve paylaşım linkinde korunur.
+- **Akademik Stil Denetleyicisi:** Çift boşluk, noktalama öncesi boşluk, tekrarlanan kelime, düz tırnak, tire-yerine-çizgi gibi mekanik hataları bulur ve tek tıkla düzeltir; uzun cümleyi yalnızca bildirir.
+- **Akıllı Referans Tarayıcı:** PDF yükleyin veya kaynakçayı yapıştırın; APA, MLA, Chicago, Turabian, IEEE, Harvard ve GB/T 7714 kalıpları tanınır ve kayıtlar doğrudan kütüphaneye eklenir. Her şey tarayıcıda çalışır.
 - **CSL / BibLaTeX Alanları:** `date`, `eventdate`, `urldate`, `langid` ve `shorttitle` alanları içe aktarımda korunur ve dışa aktarımda geri yazılır.
 - **Arayüz ve Belge Dili Ayrı:** Arayüz dili ile kapak/`.tex` dosyasının dili bağımsızdır; belge dili sıfırlamadaki varsayılan değerleri ve LaTeX `babel` paketini belirler. Kalıcıdır ve kurulum anlık görüntüsünde taşınır.
 - **Klavye ve Ekran Okuyucu Desteği:** Sıfırlama penceresi odak hapsi ve `Escape` ile kapanır, dosya seçiciler klavyeyle erişilebilir, durum mesajları canlı bölge olarak okunur, kaynakça listesi ok tuşlarıyla gezilir.

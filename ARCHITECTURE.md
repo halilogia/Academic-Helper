@@ -1,4 +1,4 @@
-# 🏛️ Architecture & System Design - Academic Helper
+﻿# 🏛️ Architecture & System Design - Academic Helper
 
 ## 📌 1. Project Overview
 Academic Helper is a client-side React 19 web application for generating standard-compliant academic cover pages and bibliographies (APA 7, MLA 9, Chicago 17, IEEE, Harvard, Turabian, GB/T 7714) with BibTeX/RIS import and export, LaTeX output and a multi-page print pipeline.
@@ -22,6 +22,7 @@ flowchart TD
     App --> Templates["TemplateManager.tsx (LocalStorage presets)"]
     App --> Citation["CitationHelper.tsx (style select + export)"]
     App --> Import["CitationImport.tsx (.bib/.ris list + bulk export)"]
+    App --> Scanner["ReferenceScanner.tsx (PDF / paste to records)"]
     App --> Editor["DocumentEditor.tsx (InputField grid, logo, university preset)"]
     App --> Pages["ExtraPages.tsx (abstract + table of contents)"]
     App --> Transfer["ExportPanel.tsx (LaTeX + workspace sync)"]
@@ -36,6 +37,9 @@ flowchart TD
     CiteHook --> Entries["citationEntries.ts (per-style renderers)"]
     CiteHook --> Authors["citationAuthors.ts (per-style author rules)"]
     CiteHook --> Service["citationService.ts (DOI/ISBN lookup)"]
+    CiteHook --> Parser["referenceParser.ts (reference list to records)"]
+    App --> PdfText["pdfText.ts (dynamic pdf.js, text only)"]
+    Parser --> PdfText
     CiteHook --> ImportSvc["importService.ts (BibTeX/RIS parsers)"]
     Service --> CrossRef["CrossRef API / OpenLibrary API"]
     TransferHook --> Latex["latexExport.ts (cover/abstract/toc/bibliography)"]
@@ -54,12 +58,16 @@ src/
 ├── App.tsx                       # App state and composition
 ├── main.tsx                      # React root mounting
 ├── i18n.ts                       # tr/en dictionaries
+├── i18n/                          # en.ts / tr.ts dictionaries
 ├── index.css                     # Tailwind import, sRGB palette, print & .ah-page rules
 ├── components/
 │   ├── Header.tsx                # Language/theme toggles, reset, save template, download PDF
 │   ├── DocumentEditor.tsx        # Form inputs, logo upload/reset, university preset picker
 │   ├── InputField.tsx            # Reusable labelled input
-│   ├── ExtraPages.tsx            # Abstract + table-of-contents settings
+│   ├── ExtraPages.tsx         # Abstract + table-of-contents settings
+│   ├── RichTextEditor.tsx     # contenteditable editor; pastes as plain text
+│   ├── StyleChecker.tsx       # Objective style findings + one-click mechanical fixes
+│   ├── ReferenceScanner.tsx   # PDF or pasted reference list → citation records
 │   ├── DocumentPreview.tsx       # #print-stack: one .ah-page per printed sheet
 │   ├── CitationHelper.tsx        # DOI/ISBN input, output, style select, single-record export
 │   ├── CitationImport.tsx        # .bib/.ris upload, rendered bibliography list, bulk export
@@ -82,9 +90,12 @@ src/
 │   ├── citationEntries.ts        # Per-style article/book renderers
 │   ├── citationAuthors.ts        # Per-style author-name rules and text helpers
 │   ├── importService.ts          # BibTeX / RIS readers, LaTeX cleanup, CSL/BibLaTeX fields
+│   ├── richText.ts               # HTML allowlist, LaTeX/plain conversion, style checker
+│   ├── referenceParser.ts        # Reference list → records, heuristic and local
+│   ├── pdfText.ts                # Browser-only PDF text extraction (dynamic pdf.js)
 │   ├── latexExport.ts            # Cover / abstract / TOC / bibliography → compilable .tex
 │   ├── syncService.ts            # Workspace snapshot, JSON + base64url share link
-│   └── __tests__/                # Vitest unit tests for the six services
+│   └── __tests__/                # Vitest unit tests for the services
 ├── constants/
 │   ├── index.ts                  # Storage keys, initial data, getPdfOptions()
 │   └── universityPresets.ts      # Ready-made university name + city presets
