@@ -1,6 +1,6 @@
 # Academic Helper: Assignment Cover & Bibliography Generator
 
-Academic Helper, akademik standartlara (16-14-12 punto hiyerarşisi, Times New Roman fontu vb.) tam uyumlu ödev kapakları ve APA 7 formatında kaynakçalar oluşturmanıza olanak tanıyan pratik bir web araç setidir.
+Academic Helper, akademik standartlara (16-14-12 punto hiyerarşisi, Times New Roman fontu vb.) tam uyumlu ödev kapakları ve APA 7, MLA 9 ve Chicago 17 formatında kaynakçalar oluşturmanıza olanak tanıyan pratik bir web araç setidir.
 
 Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** mimarisine taşınmış, çok dilli destek ve gelişmiş özelliklerle güncellenmiştir.
 
@@ -9,7 +9,8 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Canlı Önizleme:** Sol panelden (mobilde üst panel) bilgileri girdiğiniz anda, sağ tarafta A4 kağıdı üzerindeki görünümü anlık olarak görebilirsiniz.
 - **PDF Olarak İndir:** Hazırladığınız kapağı tek butonla, kayma veya bozulma olmadan PDF formatında indirebilirsiniz.
 - **Akademik Format:** Başlıklar 16 punto, Ödev Konusu 14 punto, Öğrenci/Danışman bilgileri 12 punto olacak şekilde evrensel akademik yazım kılavuzlarına göre ayarlanmıştır.
-- **Hızlı Kaynakça Oluşturucu (APA 7):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde APA 7 formatında oluşturabilirsiniz.
+- **Hızlı Kaynakça Oluşturucu (APA 7 / MLA 9 / Chicago 17):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde seçtiğiniz akademik stilde oluşturabilirsiniz.
+- **Dışa Aktarma (BibTeX / RIS):** Oluşturulan kaydı tek tıkla `.bib` veya `.ris` dosyası olarak indirebilir, doğrudan LaTeX veya Zotero/Mendeley gibi araçlara aktarabilirsiniz.
 - **Şablon Yönetimi:** Sık kullandığınız kapak bilgilerini şablon olarak kaydedebilir ve daha sonra tek tıkla tekrar yükleyebilirsiniz.
 - **Çok Dilli Destek:** Arayüz ve varsayılan içerikler için Türkçe ve İngilizce dil desteği mevcuttur.
 - **Font Garantisi:** Sistem öncelikli olarak bilgisayarınızdaki "Times New Roman" fontunu kullanır. Bulunamazsa Google Fonts üzerinden alternatifleri yükleyerek çıktının her zaman doğru görünmesini sağlar.
@@ -21,6 +22,21 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 1. Projeyi klonlayın.
 2. `npm install` ile bağımlılıkları yükleyin.
 3. `npm run dev` komutu ile yerel sunucuyu başlatın.
+
+### Komutlar
+
+| Komut | Açıklama |
+| --- | --- |
+| `npm run dev` | Geliştirme sunucusunu başlatır. |
+| `npm run build` | Üretim derlemesi üretir. |
+| `npm run typecheck` | `tsc --noEmit` ile tip denetimi yapar. |
+| `npm run lint` | ESLint denetimi yapar. |
+| `npm test` | Vitest birim testlerini çalıştırır (kaynakça biçimlendirme + dışa aktarma). |
+| `npm run test:coverage` | Birim testlerini kapsam raporuyla çalıştırır. |
+| `npm run test:e2e` | Playwright testlerini çalıştırır; A4 sayfa geometrisini, görsel karşılaştırmayı ve üretilen PDF'in tek sayfa olduğunu doğrular. İlk çalıştırmada `npx playwright install chromium` gerekir. |
+| `npm run test:all` | typecheck + lint + birim testler + e2e testleri. |
+
+Görsel test taban görseli `e2e/pdf-layout.spec.ts-snapshots/` altında tutulur; kasıtlı bir tasarım değişikliğinden sonra `npx playwright test --update-snapshots` ile yenilenir.
 
 ### Yayınlama
 1. `npm run build` komutu ile projenizi derleyin.
@@ -35,6 +51,9 @@ Bu proje, modern web teknolojileri kullanılarak performanslı ve modüler bir y
 - **Stil/Tasarım:** Tailwind CSS v4
 - **PDF Motoru:** html2pdf.js
 - **Yazı Tipleri:** Google Fonts (Times New Roman hiyerarşisi)
+- **Test:** Vitest (birim) + Playwright (görsel/e2e) + `tsc --noEmit` (tip)
+
+> **Not:** Tailwind v4'in `oklch()` renkleri html2canvas tarafından parse edilemediği için, kullanılan palet `src/index.css` içinde sRGB hex değerlerine sabitlenmiştir. Yeni bir renk tonu eklerken aynı dosyaya hex karşılığını da ekleyin; aksi halde PDF üretimi başarısız olur.
 
 📝 Lisans
 
