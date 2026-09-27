@@ -12,6 +12,9 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Hızlı Kaynakça Oluşturucu (APA 7 / MLA 9 / Chicago 17 / IEEE):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde seçtiğiniz akademik stilde oluşturabilirsiniz. IEEE seçildiğinde kaynaklar `[1]`, `[2]` … şeklinde numaralandırılır.
 - **Kaynakça İçe/Dışa Aktarma:** Zotero, Mendeley veya JabRef'ten aldığınız `.bib` / `.ris` dosyasını yükleyip tüm kayıtları seçtiğiniz stilde listeleyebilir, tek kaydı kopyalamak için seçebilir ve tüm kütüphaneyi tek dosya olarak `.bib` / `.ris` olarak indirebilirsiniz.
 - **Üniversite Şablonları:** ODTÜ, Hacettepe, Gazi, İTÜ, Boğaziçi, Marmara, İstanbul ve Ege için hazır üniversite adı ve şehir şablonları.
+- **Çoklu Sayfa Desteği:** Kapak sayfasına ek olarak isteğe bağlı **Özet** ve **İçindekiler** sayfaları ekleyin; PDF her sayfa için ayrı bir A4 yaprağına yerleşir.
+- **LaTeX Dışa Aktarma:** Hazırlanan belgenin tamamını (kapak + özet + içindekiler + kaynakça) derlenebilir bir `.tex` dosyası olarak indirin veya panoya kopyalayın.
+- **Hesapsız Senkronizasyon:** Kurulumu `.ahelper.json` dosyası olarak dışa aktarın, başka bir cihazda geri yükleyin veya tamamını linkin içinde taşıyan bir paylaşım linki kopyalayın. Sunucu yok, veri sadece sizin gönderdiğiniz yere gider.
 - **Şablon Yönetimi:** Sık kullandığınız kapak bilgilerini şablon olarak kaydedebilir ve daha sonra tek tıkla tekrar yükleyebilirsiniz.
 - **Çok Dilli Destek:** Arayüz ve varsayılan içerikler için Türkçe ve İngilizce dil desteği mevcuttur.
 - **Font Garantisi:** Sistem öncelikli olarak bilgisayarınızdaki "Times New Roman" fontunu kullanır. Bulunamazsa Google Fonts üzerinden alternatifleri yükleyerek çıktının her zaman doğru görünmesini sağlar.
@@ -34,7 +37,7 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 | `npm run lint` | ESLint denetimi yapar. |
 | `npm test` | Vitest birim testlerini çalıştırır (kaynakça biçimlendirme + dışa aktarma). |
 | `npm run test:coverage` | Birim testlerini kapsam raporuyla çalıştırır. |
-| `npm run test:e2e` | Playwright testlerini çalıştırır; A4 sayfa geometrisini, görsel karşılaştırmayı, üretilen PDF'in tek sayfa olduğunu ve kaynakça içe aktarma akışını doğrular. İlk çalıştırmada `npx playwright install chromium` gerekir. |
+| `npm run test:e2e` | Playwright testlerini çalıştırır; A4 sayfa geometrisini, görsel karşılaştırmayı, üretilen PDF'in sayfa sayısını, kaynakça içe aktarma akışını ve LaTeX/senkronizasyon panelini doğrular. İlk çalıştırmada `npx playwright install chromium` gerekir. |
 | `npm run test:all` | typecheck + lint + birim testler + e2e testleri (CI ile aynı kapı). |
 
 Görsel test taban görseli `e2e/pdf-layout.spec.ts-snapshots/` altında tutulur (yalnızca Windows); kasıtlı bir tasarım değişikliğinden sonra `npx playwright test --update-snapshots` ile yenilenir.

@@ -6,17 +6,19 @@
   - Assignment subject: `14pt` bold.
   - Assignment type, student, advisor, city/year: `12pt` regular.
 - **Font**: `Times New Roman` → `Times` → `serif` (declared in `src/index.css`); a Google Fonts import acts as the network fallback.
-- **Page box**: `#print-area` is `210mm × 1122px` (padding `3cm` vertical, `2.5cm` horizontal); jsPDF writes a real A4 sheet at `margin: 0`. The height is a **whole-pixel value on purpose** — see the drift note below.
+- **Page box**: every sheet is a `.ah-page` of `210mm × 1122px` (padding `3cm` vertical, `2.5cm` horizontal); jsPDF writes real A4 pages at `margin: 0`. The height is a **whole-pixel value on purpose** — see the drift notes below.
 - **Validation before export**: subject must be non-default and student name/number must differ from the placeholders, otherwise the download is rejected with an alert.
 
 ## ⚙️ Technical Gotchas
-- **Do not size the cover in `mm`.** html2pdf.js computes the page box as `Math.floor(297 × 96 / 25.4) = 1122px`, but a CSS `height: 297mm` element measures `1122.52px`. The half-pixel overshoot makes html2pdf slice off a second, blank page. `#print-area` therefore uses `height: 1122px` (0.14 mm short of A4). The e2e test asserts the produced PDF has exactly one page, so this is covered.
+- **Do not size the pages in `mm`.** html2pdf.js computes the page box as `Math.floor(297 × 96 / 25.4) = 1122px`, but a CSS `height: 297mm` element measures `1122.52px`. The half-pixel overshoot makes html2pdf slice off a second, blank page. `.ah-page` therefore uses `height: 1122px` (0.14 mm short of A4).
+- **Nothing may add height between the pages.** html2pdf measures the container's height on the *live* element to decide how many sheets to emit, so the preview's spacing is part of the page count. The sheets are flush and separated with `outline` (which paints without adding layout height); `getPdfOptions().html2canvas.onclone` collapses any gap as a second line of defence. A `gap-6` here produced a blank fourth page — the e2e suite asserts the PDF page count equals the number of `.ah-page` elements.
 - **`oklch()` breaks html2canvas.** Tailwind v4 emits its default palette as CSS Color 4 `oklch()`. html2canvas (inside html2pdf.js) throws `Attempting to parse an unsupported color function "oklch"` and the PDF is never produced. Every colour shade the app uses is therefore redeclared as sRGB hex in the `@theme` block of `src/index.css`. **Adding a new Tailwind colour utility without a hex mirror breaks PDF export** — `src/__tests__/palette.test.ts` scans `src/` and fails first.
-- **A stale image `onError` can win a race.** The logo `<img>` is keyed by `src`: without the key, React reuses the same DOM element and a pending error event from the *previous* URL fires on the new one, flipping the app into the "image failed" state right after a successful upload.
+- **A stale image `onError` can win a race.** The logo `<img>` is keyed by `src` *and* the error is only cleared once the file has been read: without both, a pending error from the previous URL fires on the new element and flips the app into the "image failed" state right after a successful upload.
 - **html2pdf.js scaling**: `html2canvas.scale` is clamped to `2` in `getPdfOptions()` for print resolution without inflating the file.
-- **Drift is an overflow problem**: if `#print-area` content exceeds the page box, html2pdf emits a shifted or extra page. Long values must wrap (`break-words`), never `shrink-0`+clip.
+- **Drift is an overflow problem**: if a `.ah-page`'s content exceeds the page box, html2pdf emits a shifted or extra page. Long values must wrap (`break-words`), never `shrink-0`+clip.
 - **Fonts and images block the raster**: the default logo points at a remote host, so html2canvas can stall or taint the canvas. Tests use the local `e2e/fixtures/logo.png`.
-- **File inputs need test ids.** The panel has more than one `<input type="file">` (logo, bibliography import), so e2e tests address them by `data-testid`, never by element type.
+- **File inputs need test ids.** The panel has three `<input type="file">` (logo, bibliography import, workspace import), so e2e tests address them by `data-testid`, never by element type.
+- **LaTeX export is a compiler, not a copy.** `latexExport.ts` escapes the LaTeX specials and writes Turkish letters as macros (`ş` → `\c{s}`, `İ` → `\.{I}`, `ğ` → `\u{g}`). Watch the class in `texTr`'s replace: a letter missing there is emitted raw and the document will not compile.
 - **LocalStorage keys** (see `src/constants/index.ts`):
   - `academicHelperTemplates`: JSON array of saved cover templates.
   - `academicHelperLang`: UI language preference (`tr` or `en`).
@@ -25,10 +27,11 @@
 - **Metadata APIs**: DOI input is routed to CrossRef, ISBN-10/13 to OpenLibrary; anything else is rejected as an invalid format.
 - **Bibliography import**: `importService.ts` reads `.bib` and `.ris` (dispatch on extension, falling back to content sniffing), cleans LaTeX accents/escapes, normalises `45--67` page ranges to `45-67`, and ignores unknown entry types. Bulk export writes `bibliography.bib` / `bibliography.ris`.
 - **IEEE is a numbered style**: `formatCitation(record, style, lang, index?)` prefixes `[n]` only for IEEE and only when a list position is passed, which is how the imported bibliography list renders.
+- **Sync has no server.** `syncService.ts` serialises a `Workspace` to JSON, or to a `#w=<base64url>` URL fragment. Embedded logo data URLs are stripped from links (with the count reported) to keep the URL short; the fragment is consumed on load so a reload does not re-apply it.
 
 ## 🧪 Testing
-- `npm test` — Vitest (jsdom) over `src/**/*.{test,spec}.{ts,tsx}`; pure-function focus on `citationFormats.ts`, `citationService.ts` and `importService.ts`, plus the source-level palette guard.
-- `npm run test:e2e` — Playwright builds the app and serves it with `vite preview` on port 4173. `pdf-layout.spec.ts` asserts A4 geometry, no overflow, a committed screenshot baseline and a single-page A4 PDF; `citation-workflow.spec.ts` covers `.bib` import, style switching, bulk export and the university preset.
+- `npm test` — Vitest (jsdom) over `src/**/*.{test,spec}.{ts,tsx}`; pure-function focus on the five services, plus the source-level palette guard and the html2pdf options guard.
+- `npm run test:e2e` — Playwright builds the app and serves it with `vite preview` on port 4173. `pdf-layout.spec.ts` asserts A4 geometry, no overflow, a committed screenshot baseline, the single-page cover PDF and the multi-page page count; `citation-workflow.spec.ts` covers `.bib` import, style switching, bulk export and the university preset; `export-sync.spec.ts` covers the LaTeX download, the JSON snapshot and the share-link round trip across two browser contexts.
 - `npm run test:all` — typecheck → lint → unit → e2e. This is the gate to run before pushing, and exactly what CI runs.
 - The visual baseline is Windows-only (`print-area-a4-chromium-win32.png`); `playwright.config.ts` sets `grepInvert` on other platforms so the rest of the suite still runs on Linux CI.
 - When port 4173 is already taken, kill the listener first: Playwright reuses an existing server and would then serve a **stale `dist`**.

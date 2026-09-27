@@ -23,21 +23,29 @@ All notable changes to the Academic Helper project will be documented in this fi
 - GitHub Actions CI (`.github/workflows/ci.yml`) running `npm ci` + `typecheck` + `lint` + unit + e2e on every push and pull request, plus `.npmrc` pinning `legacy-peer-deps=true` so installs match the lockfile.
 - `data-testid` hooks (`logo-input`, `citation-import-input`, `university-preset`) so e2e tests never rely on element type or UI language.
 
+### Added
+- **Multi-page documents:** optional abstract and table-of-contents sheets are printed after the cover, each on its own A4 page, and the live preview shows the whole stack.
+- **LaTeX export** (`src/services/latexExport.ts`): the cover, abstract, table of contents and bibliography compile into one `academic-helper.tex` with a preamble that mirrors the printed layout (A4, 3 cm / 2.5 cm margins, `newtxtext`, centred section headings). Turkish characters are written as LaTeX macros and the specials are escaped. Copy to clipboard or download.
+- **Account-free sync** (`src/services/syncService.ts`): the whole setup (form, language, theme, templates, abstract, contents, imported bibliography) is exported as an `.ahelper.json` snapshot or carried inside a `#w=<base64url>` share link. Embedded logo data URLs are dropped from links so the URL stays usable, and the fragment is consumed on load so a reload does not re-apply it. Snapshots are read tolerantly: an unreadable file is reported and the current document is left untouched.
+- `ExportPanel` and `ExtraPages` components, plus `useDocumentPages`, `usePdfExport` and `useTransfer` hooks, so `App.tsx` stays a composition root.
+- 40 new unit tests for the LaTeX exporter, the sync service and the html2pdf options (`src/services/__tests__/latexExport.test.ts`, `syncService.test.ts`, `src/__tests__/pdfOptions.test.ts`).
+- `e2e/export-sync.spec.ts` — LaTeX download (asserting the generated source), JSON snapshot round trip, rejection of an unreadable snapshot, and a full share-link round trip across two browser contexts.
+- Multi-page e2e coverage: the PDF page count must equal the number of `.ah-page` elements, and every sheet must keep the A4 geometry without overflowing.
+- `TranslationKeys` moved to `src/types/i18n.ts` so the dictionaries stay under the 300-line lint ceiling.
+
 ### Changed
-- Cover sections use `break-words` so long university / subject values wrap instead of overflowing the A4 box.
-- `#print-area` geometry moved from Tailwind classes to `index.css` and pinned to `210mm × 1122px`; see the fix below.
+- The cover is now one `.ah-page` among a `#print-stack` of pages; the A4 geometry moved out of Tailwind classes into `.ah-page` in `index.css`, next to the explanation html2pdf needs.
+- Sheets are separated with an `outline` instead of a flex `gap`, and `getPdfOptions().html2canvas.onclone` collapses any residual spacing in html2canvas' clone.
 - Documentation refreshed against the real source tree: `ARCHITECTURE.md`, `ARCHITECTURE_AUTO_GENERATED.md`, `docs/KNOWLEDGE.md` and `README.md`.
 
 ### Fixed
-- **PDF export was completely broken:** `Error: Attempting to parse an unsupported color function "oklch"`. Tailwind v4 emits its palette as CSS Color 4 `oklch()`, which html2canvas cannot parse, so generation aborted before any file was produced. The palette used by the app is now pinned to sRGB hex values in the `@theme` block of `src/index.css`, guarded by a unit test.
-- **Trailing blank page in the PDF.** html2pdf.js floors the A4 page box to whole CSS pixels (`Math.floor(297 × 96 / 25.4) = 1122px`) while a `height: 297mm` element measures `1122.52px`; the half-pixel overshoot made html2pdf split the cover across two pages. `#print-area` is now `210mm × 1122px` — 0.14 mm short of A4, invisible on paper, and one page out of the box.
-- **Uploading a logo could leave the preview stuck on "image failed".** React reused the same `<img>` element, so a pending error event from the previous URL fired on the new one. The element is now keyed by `src`.
-- RIS export dropped the end page (`SP 45-67` is now `SP 45` + `EP 67`), so RIS round-trips no longer lose the range.
-- `citationService.ts` no longer relies on `any` for the CrossRef payload.
-- `test.info().outputPath` was called as a property instead of a function in the PDF e2e test.
+- **A blank page at the end of a multi-page PDF.** html2pdf measures the container's height on the live element, so the preview's 24px flex gap counted as a fourth sheet once an abstract and a contents page were enabled. The stack is now flush.
+- `\bibitem` entries no longer repeat the author name as a label, and no longer emit a double comma between the year and the page range.
+- `Ğ` was missing from the LaTeX Turkish-character map and was emitted raw, which would not compile.
+- LaTeX `\&`-style escapes in a BibTeX title are no longer flagged as a useless escape by the linter.
 
 ### Roadmap
-`[Unreleased]` closes every v1.1.0 item. Carried into the rewritten [ROADMAP.md](ROADMAP.md): multi-page documents, cloud sync, LaTeX export, rich-text editor, AI reference parser.
+`[Unreleased]` now closes v1.1.0 and v1.2.0. Carried into the rewritten [ROADMAP.md](ROADMAP.md): rich-text editor, AI reference parser, bibliography list editing, CSL/BibLaTeX support, more styles, accessibility, cover variants.
 
 ## [1.0.0] - 2026-08-25
 ### Added
