@@ -1,6 +1,8 @@
 import React from 'react';
 import { Icons } from './Icons';
 import { TranslationKeys } from '../i18n';
+import { CitationStyle } from '../types';
+import { CITATION_STYLES, citationToHtml } from '../services/citationFormats';
 
 interface CitationHelperProps {
     citationInput: string;
@@ -9,7 +11,10 @@ interface CitationHelperProps {
     isCitationLoading: boolean;
     handleFetchCitation: () => void;
     copyToClipboard: () => void;
-    lang: string;
+    handleStyleChange: (style: CitationStyle) => void;
+    handleExport: (format: 'bibtex' | 'ris') => void;
+    citationStyle: CitationStyle;
+    hasRecord: boolean;
     t: (key: keyof TranslationKeys) => string;
 }
 
@@ -20,7 +25,10 @@ export const CitationHelper: React.FC<CitationHelperProps> = ({
     isCitationLoading,
     handleFetchCitation,
     copyToClipboard,
-    lang,
+    handleStyleChange,
+    handleExport,
+    citationStyle,
+    hasRecord,
     t
 }) => {
     return (
@@ -43,16 +51,52 @@ export const CitationHelper: React.FC<CitationHelperProps> = ({
                     <span className="font-medium">{isCitationLoading ? t('searching') : t('create')}</span>
                 </button>
             </div>
+            {hasRecord && (
+                <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="citation-controls">
+                    <label htmlFor="citation-style" className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                        {t('citation_style_label')}
+                    </label>
+                    <select
+                        id="citation-style"
+                        data-testid="citation-style-select"
+                        value={citationStyle}
+                        onChange={(e) => handleStyleChange(e.target.value as CitationStyle)}
+                        className="px-2 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        {CITATION_STYLES.map((s) => (
+                            <option key={s.id} value={s.id}>{s.label}</option>
+                        ))}
+                    </select>
+                    <span className="text-xs font-medium text-gray-600 dark:text-gray-300 ml-2">
+                        {t('export_label')}
+                    </span>
+                    <button
+                        data-testid="export-bibtex"
+                        onClick={() => handleExport('bibtex')}
+                        className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition-colors active:scale-95"
+                    >
+                        {t('export_bibtex')}
+                    </button>
+                    <button
+                        data-testid="export-ris"
+                        onClick={() => handleExport('ris')}
+                        className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition-colors active:scale-95"
+                    >
+                        {t('export_ris')}
+                    </button>
+                </div>
+            )}
             {formattedCitation && (
                 <div className="mt-3 p-3 bg-white dark:bg-gray-800 rounded-md border border-gray-200 dark:border-gray-600 relative group">
-                    <p 
-                        className="text-sm text-gray-800 dark:text-gray-200" 
-                        dangerouslySetInnerHTML={{ __html: formattedCitation.replace(/\*(.*?)\*/g, '<i>$1</i>') }}
+                    <p
+                        data-testid="citation-output"
+                        className="text-sm text-gray-800 dark:text-gray-200 pr-8"
+                        dangerouslySetInnerHTML={{ __html: citationToHtml(formattedCitation) }}
                     ></p>
                     <button 
                         onClick={copyToClipboard} 
                         className="absolute top-2 right-2 p-1.5 rounded-md bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" 
-                        title={lang === 'tr' ? 'Panoya Kopyala' : 'Copy to Clipboard'}
+                        title={t('copy_citation')}
                     >
                         <Icons.Clipboard size={16} />
                     </button>

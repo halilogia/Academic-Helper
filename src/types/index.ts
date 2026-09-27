@@ -1,5 +1,35 @@
 export type Language = 'en' | 'tr';
 
+/** Supported bibliography styles. */
+export type CitationStyle = 'apa7' | 'mla9' | 'chicago17';
+
+export type CitationKind = 'article' | 'book';
+
+export interface CitationAuthor {
+    /** Family / last name. */
+    family: string;
+    /** Given / first name(s), without initials. */
+    given?: string;
+}
+
+export interface CitationRecord {
+    kind: CitationKind;
+    authors: CitationAuthor[];
+    year?: string;
+    title: string;
+    /** Journal name (article) or Book title container (book). */
+    container?: string;
+    volume?: string;
+    issue?: string;
+    pages?: string;
+    publisher?: string;
+    doi?: string;
+    isbn?: string;
+    url?: string;
+    /** Original identifier the record was resolved from. */
+    sourceId: string;
+}
+
 export interface FormData {
     headerLine1: string;
     headerLine2: string;

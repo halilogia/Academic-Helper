@@ -66,6 +66,12 @@ export interface TranslationKeys {
     no_title: string;
     no_publisher: string;
     not_available: string;
+    citation_style_label: string;
+    export_label: string;
+    export_bibtex: string;
+    export_ris: string;
+    citation_exported: string;
+    copy_citation: string;
 }
 
 export const translations: Record<'en' | 'tr', TranslationKeys> = {
@@ -136,7 +142,13 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         no_author: "No Author",
         no_title: "No Title",
         no_publisher: "No Publisher",
-        not_available: "N/A"
+        not_available: "N/A",
+        citation_style_label: "Style",
+        export_label: "Export",
+        export_bibtex: "BibTeX",
+        export_ris: "RIS",
+        citation_exported: "'{format}' file downloaded.",
+        copy_citation: "Copy citation"
     },
     tr: {
         title: "Akademik Yardımcı: Ödev Kapağı & Kaynakça Oluşturucu",
@@ -205,6 +217,12 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         no_author: "Yazar Yok",
         no_title: "Başlık Yok",
         no_publisher: "Yayıncı Yok",
-        not_available: "Yok"
+        not_available: "Yok",
+        citation_style_label: "Stil",
+        export_label: "Dışa Aktar",
+        export_bibtex: "BibTeX",
+        export_ris: "RIS",
+        citation_exported: "'{format}' dosyası indirildi.",
+        copy_citation: "Kaynakçayı kopyala"
     }
 };

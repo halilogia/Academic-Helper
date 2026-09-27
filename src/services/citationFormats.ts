@@ -1,0 +1,252 @@
+import { CitationRecord, CitationStyle, Language, CitationAuthor } from "../types";
+
+/**
+ * Bibliography formatters (APA 7, MLA 9, Chicago 17) plus BibTeX / RIS export.
+ *
+ * Rendered output uses a tiny markdown subset: `*text*` means italic.
+ * The UI converts that to <i> before rendering.
+ */
+
+const NO_DATE: Record<Language, string> = { en: "n.d.", tr: "t.y." };
+const NO_AUTHOR: Record<Language, string> = { en: "No Author", tr: "Yazar Yok" };
+
+const pp = (pages: string) => pages.replace(/-+/g, "–");
+const ensureDot = (s: string) => (s.endsWith(".") ? s : `${s}.`);
+const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/** APA 7: Family, G. G. — list up to 20 authors, then "… Last". */
+const apaAuthors = (authors: CitationAuthor[]): string => {
+  const render = (a: CitationAuthor) => {
+    const initials = (a.given || "")
+      .split(/[\s-]+/)
+      .filter(Boolean)
+      .map((p) => `${p.charAt(0).toUpperCase()}.`)
+      .join(" ");
+    return initials ? `${a.family}, ${initials}` : a.family;
+  };
+
+  if (authors.length > 20) {
+    const first19 = authors.slice(0, 19).map(render).join(", ");
+    return `${first19}, . . . ${render(authors[authors.length - 1])}`;
+  }
+
+  if (authors.length === 1) return render(authors[0]);
+  if (authors.length === 2) return `${render(authors[0])}, & ${render(authors[1])}`;
+
+  const head = authors.slice(0, -1).map(render).join(", ");
+  return `${head}, & ${render(authors[authors.length - 1])}`;
+};
+
+/** Chicago: first author inverted, rest in natural order. */
+const chicagoAuthors = (authors: CitationAuthor[]): string => {
+  if (authors.length === 0) return "";
+  const [first, ...rest] = authors;
+  const lead = [first.family, first.given].filter(Boolean).join(", ");
+  const tail = rest.map((a) => [a.given, a.family].filter(Boolean).join(" ")).join(", ");
+  return tail ? `${lead}, and ${tail}` : lead;
+};
+
+/** MLA: first author inverted, 3+ authors collapse to "et al." */
+const mlaAuthors = (authors: CitationAuthor[]): string => {
+  if (authors.length === 0) return "";
+  if (authors.length === 1) return [authors[0].family, authors[0].given].filter(Boolean).join(", ");
+  if (authors.length === 2) {
+    return `${authors[0].family}, ${authors[0].given ?? ""}, and ${authors[1].family}`.trim();
+  }
+  return `${authors[0].family}, ${authors[0].given ?? ""}, et al`.trim();
+};
+
+/** DOI link preferred, otherwise the record URL. */
+const doiOrUrl = (r: CitationRecord) => (r.doi ? `https://doi.org/${r.doi}` : r.url || "");
+
+const formatArticle = (r: CitationRecord, style: CitationStyle, lang: Language): string => {
+  const year = r.year || NO_DATE[lang];
+  const link = doiOrUrl(r);
+
+  if (style === "mla9") {
+    const vol = r.volume ? `, vol. ${r.volume}` : "";
+    const no = r.issue ? `, no. ${r.issue}` : "";
+    const pages = r.pages ? `, pp. ${pp(r.pages)}` : "";
+    const date = r.year ? `, ${r.year}` : "";
+    return tidy(
+      [
+        `${mlaAuthors(r.authors)}.`,
+        `*${ensureDot(r.title)}*`,
+        r.container ? `*${r.container}*` : "",
+        `${vol}${no}${date}${pages}.`,
+        link,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
+  if (style === "chicago17") {
+    const vol = r.volume ? ` ${r.volume}` : "";
+    const no = r.issue ? `, no. ${r.issue}` : "";
+    const pages = r.pages ? `: ${pp(r.pages)}` : "";
+    return tidy(
+      [
+        `${chicagoAuthors(r.authors)}.`,
+        `“${r.title}.”`,
+        r.container ? `*${r.container}*` : "",
+        `${vol}${no} (${year})${pages}.`,
+        link,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
+  // APA 7
+  const authors = r.authors.length ? apaAuthors(r.authors) : NO_AUTHOR[lang];
+  const volIssue = r.volume
+    ? `*${r.volume}*${r.issue ? `(${r.issue})` : ""}`
+    : r.issue || "";
+  const tail = [volIssue, r.pages ? (lang === "tr" ? `s. ${pp(r.pages)}.` : `pp. ${pp(r.pages)}.`) : ""]
+    .filter(Boolean)
+    .join(", ");
+  return tidy(
+    [
+      `${authors} (${year}). ${r.title}.`,
+      r.container ? `*${r.container}*${tail ? "," : "."}` : "",
+      tail,
+      doiOrUrl(r),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+};
+
+const formatBook = (r: CitationRecord, style: CitationStyle, lang: Language): string => {
+  const year = r.year || NO_DATE[lang];
+  const isbn = r.isbn ? `ISBN ${r.isbn}.` : "";
+
+  if (style === "mla9") {
+    return tidy(
+      [
+        `${mlaAuthors(r.authors)}.`,
+        `*${ensureDot(r.title)}*`,
+        r.publisher ? `${r.publisher},` : "",
+        `${year}.`,
+        isbn,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
+  if (style === "chicago17") {
+    return tidy(
+      [
+        `${chicagoAuthors(r.authors)}.`,
+        `*${r.title}*.`,
+        r.publisher ? `${r.publisher},` : "",
+        `${year}.`,
+        isbn,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
+  const authors = r.authors.length ? apaAuthors(r.authors) : NO_AUTHOR[lang];
+  return tidy(
+    [
+      `${authors} (${year}).`,
+      `*${ensureDot(r.title)}*`,
+      r.publisher ? `${r.publisher}.` : "",
+      isbn,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+};
+
+export const formatCitation = (r: CitationRecord, style: CitationStyle, lang: Language): string =>
+  r.kind === "book" ? formatBook(r, style, lang) : formatArticle(r, style, lang);
+
+export const CITATION_STYLES: { id: CitationStyle; label: string }[] = [
+  { id: "apa7", label: "APA 7" },
+  { id: "mla9", label: "MLA 9" },
+  { id: "chicago17", label: "Chicago 17" },
+];
+
+// --- Export -----------------------------------------------------------------
+
+const bibtexKey = (r: CitationRecord): string => {
+  const base = (r.authors[0]?.family || "anon").toLowerCase().replace(/[^a-z]/g, "") || "anon";
+  const year = (r.year || "nd").replace(/[^0-9]/g, "");
+  const word = (r.title.split(/\s+/)[0] || "work").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  return `${base}${year}${word}`;
+};
+
+const bibtexEscape = (s: string) => s.replace(/[{}]/g, "").replace(/&/g, "\\&");
+
+export const toBibTeX = (r: CitationRecord): string => {
+  const fields: [string, string][] = [
+    ["author", r.authors.map((a) => `${a.family}, ${a.given ?? ""}`.trim()).join(" and ")],
+    ["title", bibtexEscape(r.title)],
+    ["year", r.year ?? ""],
+  ];
+
+  if (r.kind === "book") {
+    if (r.publisher) fields.push(["publisher", bibtexEscape(r.publisher)]);
+    if (r.isbn) fields.push(["isbn", r.isbn]);
+  } else {
+    if (r.container) fields.push(["journal", bibtexEscape(r.container)]);
+    if (r.volume) fields.push(["volume", r.volume]);
+    if (r.issue) fields.push(["number", r.issue]);
+    if (r.pages) fields.push(["pages", r.pages.replace(/-+/g, "--")]);
+  }
+  if (r.doi) fields.push(["doi", r.doi]);
+  else if (r.url) fields.push(["url", r.url]);
+
+  const body = fields
+    .filter(([, v]) => v !== "")
+    .map(([k, v]) => `  ${k} = {${v}}`)
+    .join(",\n");
+
+  return `@${r.kind === "book" ? "book" : "article"}{${bibtexKey(r)},\n${body}\n}`;
+};
+
+export const toRis = (r: CitationRecord): string => {
+  const lines: string[] = [`TY  - ${r.kind === "book" ? "BOOK" : "JOUR"}`];
+  r.authors.forEach((a) => lines.push(`AU  - ${a.family}, ${a.given ?? ""}`.trimEnd()));
+  lines.push(`TI  - ${r.title}`);
+  if (r.kind === "book") {
+    if (r.publisher) lines.push(`PB  - ${r.publisher}`);
+  } else {
+    if (r.container) lines.push(`JO  - ${r.container}`);
+    if (r.volume) lines.push(`VL  - ${r.volume}`);
+    if (r.issue) lines.push(`IS  - ${r.issue}`);
+    if (r.pages) lines.push(`SP  - ${r.pages.split("-")[0]}`);
+  }
+  if (r.year) lines.push(`PY  - ${r.year}`);
+  if (r.isbn) lines.push(`SN  - ${r.isbn}`);
+  if (r.doi) lines.push(`DO  - ${r.doi}`);
+  if (r.url) lines.push(`UR  - ${r.url}`);
+  lines.push("ER  - ");
+  return `${lines.join("\n")}\n`;
+};
+
+export const EXPORT_FORMATS = ["bibtex", "ris"] as const;
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
+export const serializeExport = (r: CitationRecord, format: ExportFormat): string =>
+  format === "ris" ? toRis(r) : toBibTeX(r);
+
+export const exportFileName = (r: CitationRecord, format: ExportFormat): string =>
+  `${bibtexKey(r)}.${format}`;
+
+/** `*italic*` markup -> safe HTML for preview rendering. */
+export const citationToHtml = (citation: string): string =>
+  citation
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/[“”]/g, (c) => (c === "“" ? "&ldquo;" : "&rdquo;"))
+    .replace(/\*(.+?)\*/g, "<i>$1</i>");
+
+/** Strips `*` markup, for plain-text clipboard / export. */
+export const citationToPlainText = (citation: string): string => citation.replace(/\*/g, "");

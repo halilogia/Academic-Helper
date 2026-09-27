@@ -1,11 +1,19 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 
 import html2pdf from 'html2pdf.js';
 import { translations, TranslationKeys } from './i18n';
 import './index.css';
 
 // Types & Constants
-import { Language, Template } from './types';
+import { Language, Template, CitationRecord, CitationStyle } from './types';
+import { fetchCitationRecord } from './services/citationService';
+import {
+    formatCitation,
+    serializeExport,
+    exportFileName,
+    citationToPlainText,
+    ExportFormat,
+} from './services/citationFormats';
 import { 
     TEMPLATES_KEY, 
     LANG_KEY, 
@@ -17,7 +25,6 @@ import {
 
 // Hooks & Services
 import { useFormState } from './hooks/useFormState';
-import { fetchFromCrossRef, fetchFromOpenLibrary } from './services/citationService';
 
 // Components
 import { Header } from './components/Header';
@@ -42,7 +49,8 @@ export default function App() {
     });
     
     const [citationInput, setCitationInput] = useState('');
-    const [formattedCitation, setFormattedCitation] = useState('');
+    const [citationRecord, setCitationRecord] = useState<CitationRecord | null>(null);
+    const [citationStyle, setCitationStyle] = useState<CitationStyle>('apa7');
     const [isCitationLoading, setIsCitationLoading] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
@@ -127,7 +135,7 @@ export default function App() {
         if (fileInputRef.current) fileInputRef.current.value = "";
         setImgError(false);
         setCitationInput('');
-        setFormattedCitation('');
+        setCitationRecord(null);
         setIsConfirmModalOpen(false);
     };
 
@@ -157,33 +165,45 @@ export default function App() {
         }
     };
 
+    const formattedCitation = useMemo(
+        () => (citationRecord ? formatCitation(citationRecord, citationStyle, lang) : ''),
+        [citationRecord, citationStyle, lang],
+    );
+
     const handleFetchCitation = async () => {
         const input = citationInput.trim();
         if (!input) return;
 
         setIsCitationLoading(true);
-        setFormattedCitation('');
 
         try {
-            let citation = '';
-            if (input.startsWith('10.')) {
-                citation = await fetchFromCrossRef(input, lang, t);
-            } else if (/^\d{10}(\d{3})?$/.test(input.replace(/-/g, ''))) {
-                citation = await fetchFromOpenLibrary(input, lang, t);
-            } else {
-                throw new Error(t('invalid_format_error'));
-            }
-            setFormattedCitation(citation);
+            setCitationRecord(await fetchCitationRecord(input, lang, t));
         } catch (error: unknown) {
+            setCitationRecord(null);
             const errorMessage = error instanceof Error ? error.message : String(error);
-            setFormattedCitation(`${lang === 'tr' ? 'Hata' : 'Error'}: ${errorMessage}`);
+            showStatus(`${lang === 'tr' ? 'Hata' : 'Error'}: ${errorMessage}`);
         } finally {
             setIsCitationLoading(false);
         }
     };
 
+    const handleExportCitation = (format: ExportFormat) => {
+        if (!citationRecord) return;
+        const content = serializeExport(citationRecord, format);
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = exportFileName(citationRecord, format);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showStatus(t('citation_exported', { format: format.toUpperCase() }));
+    };
+
     const copyToClipboard = () => {
-        navigator.clipboard.writeText(formattedCitation).then(() => {
+        navigator.clipboard.writeText(citationToPlainText(formattedCitation)).then(() => {
             showStatus(t('citation_copied'));
         }, () => {
             showStatus(t('copy_error'));
@@ -254,7 +274,10 @@ export default function App() {
                         isCitationLoading={isCitationLoading}
                         handleFetchCitation={handleFetchCitation}
                         copyToClipboard={copyToClipboard}
-                        lang={lang}
+                        handleStyleChange={setCitationStyle}
+                        handleExport={handleExportCitation}
+                        citationStyle={citationStyle}
+                        hasRecord={citationRecord !== null}
                         t={t}
                     />
 
