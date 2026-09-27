@@ -55,6 +55,13 @@ Bu proje, modern web teknolojileri kullanılarak performanslı ve modüler bir y
 
 > **Not:** Tailwind v4'in `oklch()` renkleri html2canvas tarafından parse edilemediği için, kullanılan palet `src/index.css` içinde sRGB hex değerlerine sabitlenmiştir. Yeni bir renk tonu eklerken aynı dosyaya hex karşılığını da ekleyin; aksi halde PDF üretimi başarısız olur.
 
+📚 Dokümantasyon
+
+- [CHANGELOG.md](CHANGELOG.md) — sürüm bazlı yapılan değişiklikler
+- [ROADMAP.md](ROADMAP.md) — açık işler (tamamlananlar changelog'a taşınır)
+- [ARCHITECTURE.md](ARCHITECTURE.md) — bileşen akışı, dizin yapısı, mimari ilkeler
+- [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) — tipografi standartları, html2canvas/oklch tuzakları, test notları
+
 📝 Lisans
 
 Bu proje açık kaynaklıdır. Öğrenciler tarafından ödev teslimleri için ücretsiz olarak kullanılabilir, paylaşılabilir ve geliştirilebilir.
