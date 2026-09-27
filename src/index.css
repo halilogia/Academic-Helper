@@ -68,6 +68,16 @@
 }
 
 #print-area {
+    /*
+     * A4 is 210mm x 297mm, but the height is deliberately 1122px instead of
+     * 297mm. html2pdf.js floors the page box to whole CSS pixels
+     * (Math.floor(297 * 96 / 25.4) = 1122) while the element keeps its
+     * fractional height (1122.52px); that half-pixel overshoot makes html2pdf
+     * slice off a second, blank page. 1122px is 0.14mm short of A4, which is
+     * invisible on paper and keeps the export on exactly one sheet.
+     */
+    width: 210mm;
+    height: 1122px;
     /* Times New Roman explicitly for the A4 page */
     font-family: 'Times New Roman', Times, serif;
     background-color: #ffffff;

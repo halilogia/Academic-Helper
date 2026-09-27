@@ -25,7 +25,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 <div 
                     id="print-area"
                     ref={printAreaRef}
-                    className="bg-white w-[210mm] h-[296mm] overflow-hidden relative flex flex-col items-center py-[3cm] px-[2.5cm] text-black print:w-full"
+                    className="bg-white overflow-hidden relative flex flex-col items-center py-[3cm] px-[2.5cm] text-black print:w-full"
                 >
                     <div className="mb-6 flex justify-center items-center h-32 w-full overflow-hidden shrink-0 break-words">
                         {!logoUrl ? (
@@ -39,8 +39,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                             </div>
                         ) : (
                             <img 
+                                key={logoUrl}
                                 src={logoUrl} 
-                                alt={t('university_logo')}
+                                alt={t('university_logo')} 
                                 className="h-28 w-auto object-contain"
                                 crossOrigin="anonymous"
                                 onError={() => setImgError(true)}

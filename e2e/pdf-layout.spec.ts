@@ -16,9 +16,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  * produced PDF (page count + page size) rather than trusting the CSS.
  */
 
-const A4 = { widthMm: 210, heightMm: 296 };
+/**
+ * The cover is sized 210mm x 1122px in `index.css`: html2pdf floors the A4
+ * page box to whole CSS pixels, and a fractional element height makes it
+ * emit a trailing blank page. 0.5mm of slack absorbs that sub-pixel rounding.
+ */
+const A4 = { widthMm: 210, heightMm: 297 };
 const MM_TO_PX = 96 / 25.4;
-const A4_PX = { width: A4.widthMm * MM_TO_PX, height: A4.heightMm * MM_TO_PX };
+const A4_PX = { width: A4.widthMm * MM_TO_PX, height: Math.floor(A4.heightMm * MM_TO_PX) };
 /** 0.5mm of slack absorbs sub-pixel rounding. */
 const TOLERANCE_PX = 0.5 * MM_TO_PX;
 
@@ -69,8 +74,8 @@ test.describe('print area geometry (html2pdf drift guard)', () => {
   test('PDF download produces exactly one A4 page', async ({ page }) => {
     test.setTimeout(120_000);
     // Use a local logo so html2canvas never waits on a third-party host.
-    await page.setInputFiles('input[type="file"]', join(__dirname, 'fixtures', 'logo.png'));
-    await expect(page.locator(`${PRINT_AREA} img`)).toBeVisible();
+    await page.setInputFiles('[data-testid="logo-input"]', join(__dirname, 'fixtures', 'logo.png'));
+    await expect(page.locator(`${PRINT_AREA} img`)).toHaveAttribute('src', /^data:image\/png;base64,/);
 
     page.on('console', (m) => {
       if (m.type() === 'error' || m.type() === 'warning') console.log(`[console:${m.type()}] ${m.text()}`);
