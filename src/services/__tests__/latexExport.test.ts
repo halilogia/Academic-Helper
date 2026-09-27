@@ -1,11 +1,15 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 
 import { AbstractPage, CitationRecord, FormData, TocPage, Workspace } from '../../types';
 import {
     abstractPageLatex,
+    applyCiteKeys,
     bibliographyLatex,
     coverPageLatex,
     LATEX_FILE_NAME,
+    libraryCiteKeys,
+    REFERENCES_BIB_FILE,
+    referencesLatex,
     tocPageLatex,
     workspaceToLatex,
 } from '../latexExport';
@@ -121,7 +125,7 @@ describe('tocPageLatex', () => {
 describe('bibliographyLatex', () => {
     it('emits one bibitem per record, keyed by a LaTeX-safe citation key', () => {
         const out = bibliographyLatex(records, 'ieee');
-        expect(out).toContain('\\bibitem{10_1234_abc_5678}');
+        expect(out).toContain('\\bibitem{ylmaz2021study}');
         expect(out).toContain('Y\\i{}lmaz, Ahmet');
         // The author name must not be repeated as a separate label.
         expect(out).not.toContain('Y\\i{}lmaz Y\\i{}lmaz');
@@ -138,6 +142,95 @@ describe('bibliographyLatex', () => {
     it('returns null for an empty or untitled library', () => {
         expect(bibliographyLatex([], 'ieee')).toBeNull();
         expect(bibliographyLatex([{ ...records[0], title: '  ' }], 'ieee')).toBeNull();
+    });
+});
+
+describe('applyCiteKeys', () => {
+    const keys = ['ylmaz2021study', 'kant1781critique'];
+
+    it('replaces every accepted spelling', () => {
+        expect(applyCiteKeys('a [@ylmaz2021study] b @kant1781critique c [ylmaz2021study]', keys)).toBe(
+            'a \\cite{ylmaz2021study} b \\cite{kant1781critique} c \\cite{ylmaz2021study}',
+        );
+    });
+
+    it('leaves text that only looks like a key alone', () => {
+        expect(applyCiteKeys('see [bilgi] and @unknown and [@nope]', keys)).toBe('see [bilgi] and @unknown and [@nope]');
+    });
+
+    it('is a no-op without a library', () => {
+        expect(applyCiteKeys('[@ylmaz2021study]', [])).toBe('[@ylmaz2021study]');
+    });
+
+    it('prefers the longer key when one is a prefix of another', () => {
+        expect(applyCiteKeys('[@kant1781critique]', ['kant1781', 'kant1781critique'])).toBe('\\cite{kant1781critique}');
+    });
+});
+
+describe('bibliography as a companion .bib file', () => {
+    const options = { form, abstractPage, tocPage, records, style: 'apa7' as const };
+
+    it('replaces thebibliography with a \\bibliography call', () => {
+        const out = workspaceToLatex({ ...options, bibliography: 'file' });
+        expect(out).toContain('\\bibliographystyle{plainnat}');
+        expect(out).toContain('\\bibliography{references}');
+        expect(out).not.toContain('thebibliography');
+        expect(out).not.toContain('\\bibitem');
+    });
+
+    it('uses the IEEE bibliographystyle for IEEE', () => {
+        expect(workspaceToLatex({ ...options, style: 'ieee', bibliography: 'file' })).toContain('\\bibliographystyle{iee}');
+    });
+
+    it('lists the keys in a comment so the user can find them', () => {
+        expect(workspaceToLatex({ ...options, bibliography: 'file' })).toContain('% Citation keys: ylmaz2021study');
+    });
+
+    it('emits a companion .bib with the same keys', () => {
+        const bib = referencesLatex(records);
+        expect(bib).toContain(`@article{${libraryCiteKeys(records)[0]},`);
+        expect(bib).toContain('doi = {10.1234/abc.5678}');
+    });
+
+    it('names the companion file references.bib', () => {
+        expect(REFERENCES_BIB_FILE).toBe('references.bib');
+        expect(workspaceToLatex({ ...options, bibliography: 'file' })).toContain('\\bibliography{references}');
+    });
+
+    it('returns null when the library is empty', () => {
+        expect(referencesLatex([])).toBeNull();
+        expect(referencesLatex([{ ...records[0], title: '  ' }])).toBeNull();
+    });
+
+    it('does not load the citation package when there is nothing to cite', () => {
+        const out = workspaceToLatex({ ...options, records: [] });
+        expect(out).not.toContain('natbib');
+        expect(out).not.toContain('\\bibliography');
+    });
+});
+
+describe('cite substitution in the document', () => {
+    const options = { form, abstractPage, tocPage, records, style: 'apa7' as const };
+
+    it('turns a key written in the abstract into \\cite', () => {
+        const out = workspaceToLatex({
+            ...options,
+            abstractPage: { ...abstractPage, body: 'Bir çalışma [@ylmaz2021study].' },
+        });
+        expect(out).toContain('\\cite{ylmaz2021study}');
+    });
+
+    it('keeps the LaTeX specials of the surrounding text intact', () => {
+        const out = workspaceToLatex({
+            ...options,
+            abstractPage: { ...abstractPage, body: '50% & bir artı [@ylmaz2021study] eşittir', keywords: '' },
+        });
+        expect(out).toContain('50\\% \\& bir art\\i{} \\cite{ylmaz2021study}');
+    });
+
+    it('exposes the keys of the usable records', () => {
+        expect(libraryCiteKeys(records)).toEqual(['ylmaz2021study']);
+        expect(libraryCiteKeys([...records, { ...records[0], title: '' }])).toEqual(['ylmaz2021study']);
     });
 });
 

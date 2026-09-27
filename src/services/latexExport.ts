@@ -1,4 +1,5 @@
 import { AbstractPage, CitationRecord, CitationStyle, FormData, TocPage } from "../types";
+import { citeKeys, referencesBib } from "./citationFormats";
 
 /**
  * LaTeX output for the cover, the optional abstract / table-of-contents pages
@@ -54,11 +55,11 @@ export const coverPageLatex = (form: FormData): string =>
 
 const KEYWORDS_LABEL = "Keywords";
 
-export const abstractPageLatex = (page: AbstractPage): string | null => {
+export const abstractPageLatex = (page: AbstractPage, keys: string[] = []): string | null => {
     if (!page.enabled) return null;
     return lines(
         `\\section*{${texTr(page.title || "Abstract")}}`,
-        texTr(page.body).replace(/(.{100,120}?)\s(?=\S)/g, "$1\n"),
+        applyCiteKeys(texTr(page.body), keys).replace(/(.{100,120}?)\s(?=\S)/g, "$1\n"),
         page.keywords.trim() ? `\\vspace{0.5cm}\\noindent\\textbf{${KEYWORDS_LABEL}}: ${texTr(page.keywords)}` : null,
     );
 };
@@ -74,15 +75,10 @@ export const tocPageLatex = (page: TocPage): string | null => {
     );
 };
 
-/** Numeric labels for IEEE, author-year labels otherwise. */
-const bibKey = (record: CitationRecord, index: number): string => {
-    if (record.sourceId) return record.sourceId.replace(/[^A-Za-z0-9:_-]/g, "_");
-    return `ref${index + 1}`;
-};
-
 export const bibliographyLatex = (records: CitationRecord[], style: CitationStyle): string | null => {
     const usable = records.filter((record) => record.title.trim());
     if (usable.length === 0) return null;
+    const keys = citeKeys(usable);
     const entries = usable.map((record, index) => {
         const authors = record.authors.map((a) => texTr([a.family, a.given].filter(Boolean).join(", "))).join(" and ") || "\\textit{Anon.}";
         const year = record.year ? record.year : "n.d.";
@@ -98,10 +94,42 @@ export const bibliographyLatex = (records: CitationRecord[], style: CitationStyl
             .filter(Boolean)
             .join(", ");
         // IEEE numbers entries by order, so no separate label is emitted here.
-        return `\\bibitem{${bibKey(record, index)}}${style === "ieee" ? "" : " "}${body}${doi}.`;
+        return `\\bibitem{${keys[index]}}${style === "ieee" ? "" : " "}${body}${doi}.`;
     });
     return lines("\\begin{thebibliography}{99}", entries.join("\n"), "\\end{thebibliography}");
 };
+
+/**
+ * Turns citation keys written in the running text into `\cite{...}`.
+ *
+ * Accepted spellings, longest first so `[@key]` wins over `[key]`:
+ * `[@key]`, `@key` and `[key]`. Only keys that exist in the library are
+ * replaced, so a bracketed aside is left untouched.
+ */
+export const applyCiteKeys = (text: string, keys: string[]): string => {
+  if (keys.length === 0) return text;
+  const alternation = [...keys].sort((a, b) => b.length - a.length).join("|");
+  const patterns = [
+    new RegExp(`\\[@(${alternation})\\]`, "g"),
+    new RegExp(`@(${alternation})\\b`, "g"),
+    new RegExp(`\\[(${alternation})\\]`, "g"),
+  ];
+  return patterns.reduce(
+    (acc, pattern) => acc.replace(pattern, (_match, key: string) => `\\cite{${key}}`),
+    text,
+  );
+};
+
+/** The library as a standalone `.bib` file, with the same keys the `.tex` uses. */
+export const referencesLatex = (records: CitationRecord[]): string | null => {
+  const usable = records.filter((record) => record.title.trim());
+  if (usable.length === 0) return null;
+  return referencesBib(usable);
+};
+
+/** Cite keys of every usable record, in library order. */
+export const libraryCiteKeys = (records: CitationRecord[]): string[] =>
+  citeKeys(records.filter((record) => record.title.trim()));
 
 export interface LatexOptions {
     form: FormData;
@@ -111,16 +139,45 @@ export interface LatexOptions {
     style: CitationStyle;
     /** Title used for the document, e.g. the assignment subject. */
     title?: string;
+    /**
+     * `inline` embeds `thebibliography` in the document. `file` leaves the
+     * entries in a companion `references.bib` and only wires up `\cite`.
+     */
+    bibliography?: 'inline' | 'file';
 }
 
+export const REFERENCES_BIB_FILE = 'references.bib';
+
+/** `\cite` needs a citation package; natbib works for both bibliography modes. */
+const citePreamble = (): string[] => ['\\usepackage{natbib}'];
+
 /** A single compilable document containing every enabled page. */
-export const workspaceToLatex = ({ form, abstractPage, tocPage, records, style, title }: LatexOptions): string => {
-    const bibliography = bibliographyLatex(records, style);
+export const workspaceToLatex = ({
+    form,
+    abstractPage,
+    tocPage,
+    records,
+    style,
+    title,
+    bibliography = 'inline',
+}: LatexOptions): string => {
+    const keys = libraryCiteKeys(records);
+    const hasLibrary = keys.length > 0;
+    const bibliographyBlock = !hasLibrary
+        ? null
+        : bibliography === 'file'
+          ? [
+              '% Citation keys: ' + keys.join(', '),
+              `\\bibliographystyle{${style === 'ieee' ? 'iee' : 'plainnat'}}`,
+              `\\bibliography{${REFERENCES_BIB_FILE.replace(/\.bib$/, '')}}`,
+          ].join('\n')
+          : bibliographyLatex(records, style);
+
     const blocks = [
         coverPageLatex(form),
-        abstractPageLatex(abstractPage),
+        abstractPageLatex(abstractPage, keys),
         tocPageLatex(tocPage),
-        bibliography,
+        bibliographyBlock,
     ].filter((block): block is string => Boolean(block));
 
     return [
@@ -130,6 +187,7 @@ export const workspaceToLatex = ({ form, abstractPage, tocPage, records, style, 
         "\\usepackage[T1]{fontenc}",
         "\\usepackage[turkish]{babel}",
         "\\usepackage{newtxtext}",
+        ...(hasLibrary ? citePreamble() : []),
         "\\usepackage[top=3cm,bottom=3cm,left=2.5cm,right=2.5cm]{geometry}",
         "\\usepackage{hyperref}",
         "\\usepackage{titlesec}",

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { latexToText, parseBibTeX, parseCitationFile, parseRis, splitAuthorName } from '../importService';
-import { toRis } from '../citationFormats';
+import { toBibTeX, toRis } from '../citationFormats';
 
 const BIB = `
 % a comment that must be ignored
@@ -187,6 +187,59 @@ describe('parseCitationFile', () => {
 
     it('returns an empty list for unrelated content', () => {
         expect(parseCitationFile('notes.txt', 'just some prose')).toHaveLength(0);
+    });
+});
+
+describe('BibLaTeX / CSL fields', () => {
+    it('keeps urldate, langid, shorttitle, date and eventdate on import', () => {
+        const text = `
+@article*?no
+@book{kant1781,
+  author    = {Kant, Immanuel},
+  title     = {Critique of Pure Reason},
+  publisher = {Cambridge Press},
+  date      = {1781-03-14},
+  eventdate = {1780-09-01},
+  urldate   = {2026-01-15},
+  langid    = {english},
+  shorttitle = {Critique},
+  isbn      = {9780521}
+}`;
+        const [record] = parseBibTeX(text);
+        expect(record).toMatchObject({
+            date: '1781-03-14',
+            eventDate: '1780-09-01',
+            urlDate: '2026-01-15',
+            language: 'english',
+            shortTitle: 'Critique',
+        });
+        // The year is still derived from the full date.
+        expect(record.year).toBe('1781');
+    });
+
+    it('keeps a full date while still deriving the year', () => {
+        const [record] = parseBibTeX(BIB.replace('year    = {2021},', 'date     = {2021-05-03},'));
+        expect(record.date).toBe('2021-05-03');
+        expect(record.year).toBe('2021');
+    });
+
+    it('reads the RIS equivalents (LA, Y2, DA)', () => {
+        const [record] = parseRis(`TY  - JOUR\nTI  - X\nLA  - turkish\nY2  - 2026-02-02\nDA  - 2021-05-03/\nER  - \n`);
+        expect(record).toMatchObject({ language: 'turkish', urlDate: '2026-02-02' });
+        expect(record.date).toBe('2021-05-03/');
+    });
+
+    it('survives an import -> export -> import round trip', () => {
+        const source = parseBibTeX(BIB)[0];
+        const again = parseBibTeX(toBibTeX(source))[0];
+        expect(again.title).toBe(source.title);
+        expect(again.pages).toBe(source.pages);
+        expect(again.doi).toBe(source.doi);
+        expect(again.issue).toBe(source.issue);
+    });
+
+    it('re-emits a normalised page range in the BibTeX convention', () => {
+        expect(toBibTeX(parseBibTeX(BIB)[0])).toContain('pages = {45--67}');
     });
 });
 

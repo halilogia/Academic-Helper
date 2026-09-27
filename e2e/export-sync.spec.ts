@@ -76,6 +76,80 @@ test.describe('LaTeX export', () => {
     });
 });
 
+test.describe('LaTeX citation keys', () => {
+    test.beforeEach(async ({ page }) => {
+        await open(page);
+        await page.fill('input[name="subject"]', 'Felsefe ve Din Bilimleri');
+        await page.setInputFiles('[data-testid="citation-import-input"]', BIB_FIXTURE);
+        await expect(page.locator('[data-testid="citation-import"] ol li')).toHaveCount(2);
+    });
+
+    test('shows the keys of the imported library', async ({ page }) => {
+        await expect(page.getByTestId('cite-keys')).toContainText('ylmaz2021study');
+        await expect(page.getByTestId('cite-keys')).toContainText('kant1781critique');
+    });
+
+    test('turns a key written in the abstract into a \\cite command', async ({ page }) => {
+        await page.getByLabel('Abstract page').check();
+        await page.getByLabel('Abstract text').fill('Bir çalışma [@ylmaz2021study] ve [@kant1781critique].');
+        await page.getByLabel('Keywords, comma separated').fill('mantık');
+
+        const downloadPromise = page.waitForEvent('download');
+        await page.getByTestId('download-latex').click();
+        const { content } = await saveDownloadedText(page, await downloadPromise, 'cited.tex');
+
+        expect(content).toContain('\\cite{ylmaz2021study}');
+        expect(content).toContain('\\cite{kant1781critique}');
+        expect(content).toContain('\\bibitem{ylmaz2021study}');
+        expect(content).toContain('natbib');
+    });
+
+    test('leaves a bracketed aside that is not a key alone', async ({ page }) => {
+        await page.getByLabel('Abstract page').check();
+        await page.getByLabel('Abstract text').fill('Bkz. [dipnot] ve @bilinmeyen.');
+        await page.getByLabel('Keywords, comma separated').fill('');
+
+        const downloadPromise = page.waitForEvent('download');
+        await page.getByTestId('download-latex').click();
+        const { content } = await saveDownloadedText(page, await downloadPromise, 'aside.tex');
+
+        expect(content).toContain('[dipnot]');
+        expect(content).toContain('@bilinmeyen');
+        expect(content).not.toContain('\\cite{');
+    });
+
+    test('switches the bibliography to a companion .bib file', async ({ page }) => {
+        await page.getByTestId('bibliography-mode').selectOption('file');
+
+        const texPromise = page.waitForEvent('download');
+        await page.getByTestId('download-latex').click();
+        const { content: tex } = await saveDownloadedText(page, await texPromise, 'with-bib.tex');
+
+        expect(tex).toContain('\\bibliographystyle{plainnat}');
+        expect(tex).toContain('\\bibliography{references}');
+        expect(tex).not.toContain('thebibliography');
+
+        const bibPromise = page.waitForEvent('download');
+        await page.getByTestId('download-references-bib').click();
+        const { fileName, content: bib } = await saveDownloadedText(page, await bibPromise, 'references.bib');
+
+        expect(fileName).toBe('references.bib');
+        expect(bib).toContain('@article{ylmaz2021study,');
+        expect(bib).toContain('@book{kant1781critique,');
+    });
+
+    test('picks the IEEE bibliographystyle for the IEEE citation style', async ({ page }) => {
+        await page.getByTestId('citation-style-select').selectOption('ieee');
+        await page.getByTestId('bibliography-mode').selectOption('file');
+
+        const downloadPromise = page.waitForEvent('download');
+        await page.getByTestId('download-latex').click();
+        const { content } = await saveDownloadedText(page, await downloadPromise, 'iee.tex');
+
+        expect(content).toContain('\\bibliographystyle{iee}');
+    });
+});
+
 test.describe('workspace sync', () => {
     test('exports the setup as a JSON snapshot', async ({ page }) => {
         await open(page);

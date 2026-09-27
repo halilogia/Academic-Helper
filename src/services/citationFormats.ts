@@ -250,23 +250,55 @@ export const CITATION_STYLES: { id: CitationStyle; label: string }[] = [
   { id: "ieee", label: "IEEE" },
 ];
 
+/** Builds a LaTeX-ready `.bib` file with unique citation keys. */
+export const referencesBib = (records: CitationRecord[]): string => serializeAll(records, "bibtex");
+
 // --- Export -----------------------------------------------------------------
 
-const bibtexKey = (r: CitationRecord): string => {
+/** Words that carry no information at the start of a title. */
+const TITLE_STOP_WORDS = new Set(["a", "an", "the", "on", "of", "in", "for", "and", "to", "is", "are"]);
+
+/**
+ * The citation key shared by BibTeX/RIS export and the LaTeX export, so a
+ * `\cite{ylmaz2021study}` in the document resolves to the same entry.
+ */
+export const citeKey = (r: CitationRecord): string => {
   const base = (r.authors[0]?.family || "anon").toLowerCase().replace(/[^a-z]/g, "") || "anon";
   const year = (r.year || "nd").replace(/[^0-9]/g, "");
-  const word = (r.title.split(/\s+/)[0] || "work").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const word =
+    r.title
+      .split(/\s+/)
+      .map((token) => token.replace(/[^a-z0-9]/gi, "").toLowerCase())
+      .find((token) => token && !TITLE_STOP_WORDS.has(token)) ?? "work";
   return `${base}${year}${word}`;
+};
+
+/** Make a list of keys unique by appending a counter to the repeats. */
+export const citeKeys = (records: CitationRecord[]): string[] => {
+  const used = new Map<string, number>();
+  return records.map((record) => {
+    const key = citeKey(record);
+    const seen = used.get(key) ?? 0;
+    used.set(key, seen + 1);
+    return seen === 0 ? key : `${key}${seen + 1}`;
+  });
 };
 
 const bibtexEscape = (s: string) => s.replace(/[{}]/g, "").replace(/&/g, "\\&");
 
-export const toBibTeX = (r: CitationRecord): string => {
+export const toBibTeX = (r: CitationRecord, key = citeKey(r)): string => {
   const fields: [string, string][] = [
     ["author", r.authors.map((a) => `${a.family}, ${a.given ?? ""}`.trim()).join(" and ")],
-    ["title", bibtexEscape(r.title)],
+    ["title", bibtexEscape(r.shortTitle && r.shortTitle !== r.title ? `${r.shortTitle}: ${r.title}` : r.title)],
     ["year", r.year ?? ""],
   ];
+
+  // BibLaTeX / CSL fields: kept alongside the classic ones so a round trip
+  // does not lose them.
+  if (r.date) fields.push(["date", r.date]);
+  if (r.eventDate) fields.push(["eventdate", r.eventDate]);
+  if (r.urlDate) fields.push(["urldate", r.urlDate]);
+  if (r.language) fields.push(["langid", r.language]);
 
   if (r.kind === "book") {
     if (r.publisher) fields.push(["publisher", bibtexEscape(r.publisher)]);
@@ -285,7 +317,7 @@ export const toBibTeX = (r: CitationRecord): string => {
     .map(([k, v]) => `  ${k} = {${v}}`)
     .join(",\n");
 
-  return `@${r.kind === "book" ? "book" : "article"}{${bibtexKey(r)},\n${body}\n}`;
+  return `@${r.kind === "book" ? "book" : "article"}{${key},\n${body}\n}`;
 };
 
 export const toRis = (r: CitationRecord): string => {
@@ -319,11 +351,14 @@ export const serializeExport = (r: CitationRecord, format: ExportFormat): string
   format === "ris" ? toRis(r) : toBibTeX(r);
 
 /** Every record in one file, entries separated by a blank line. */
-export const serializeAll = (records: CitationRecord[], format: ExportFormat): string =>
-  records.map((r) => serializeExport(r, format)).join("\n");
+export const serializeAll = (records: CitationRecord[], format: ExportFormat): string => {
+  if (format === "ris") return records.map((r) => toRis(r)).join("\n");
+  const keys = citeKeys(records);
+  return records.map((record, index) => toBibTeX(record, keys[index])).join("\n");
+};
 
 export const exportFileName = (r: CitationRecord, format: ExportFormat): string =>
-  `${bibtexKey(r)}.${format}`;
+  `${citeKey(r)}.${format}`;
 
 export const bulkExportFileName = (format: ExportFormat): string => `bibliography.${format}`;
 

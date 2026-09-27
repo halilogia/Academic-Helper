@@ -1,7 +1,9 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 import { CitationRecord, CitationStyle } from '../../types';
 import {
     formatCitation,
+    citeKey,
+    citeKeys,
     toBibTeX,
     toRis,
     serializeExport,
@@ -156,6 +158,63 @@ describe('BibTeX export', () => {
     it('falls back to "anon" when there is no author', () => {
         const anon: CitationRecord = { kind: 'book', authors: [], title: 'Work', year: '2000', sourceId: 's' };
         expect(exportFileName(anon, 'bibtex')).toBe('anon2000work.bibtex');
+    });
+});
+
+describe('cite keys', () => {
+    it('is the same key the BibTeX export writes', () => {
+        expect(citeKey(article)).toBe('ylmaz2021bir');
+        expect(toBibTeX(article)).toContain(`@article{${citeKey(article)},`);
+    });
+
+    it('de-duplicates repeated keys instead of emitting invalid BibTeX', () => {
+        const twin: CitationRecord = { ...article, sourceId: 'other' };
+        expect(citeKeys([article, twin])).toEqual(['ylmaz2021bir', 'ylmaz2021bir2']);
+        const bib = serializeAll([article, twin], 'bibtex');
+        expect(bib.match(/^@article\{/gm)).toHaveLength(2);
+        expect(bib).toContain('@article{ylmaz2021bir,');
+        expect(bib).toContain('@article{ylmaz2021bir2,');
+    });
+
+    it('is unaffected by the sourceId, which is a DOI or an ISBN', () => {
+        const doi: CitationRecord = { ...article, sourceId: '10.1234/abc.5678' };
+        const isbn: CitationRecord = { ...book, sourceId: '9780521' };
+        expect(citeKey(doi)).toBe('ylmaz2021bir');
+        expect(citeKey(isbn)).toBe('kant1781saf');
+    });
+});
+
+describe('BibLaTeX / CSL fields', () => {
+    const rich: CitationRecord = {
+        ...article,
+        date: '2021-05-03',
+        eventDate: '2021-04-20',
+        urlDate: '2026-01-15',
+        language: 'en',
+        shortTitle: 'Logic study',
+    };
+
+    it('writes the extra fields into the .bib entry', () => {
+        const bib = toBibTeX(rich);
+        expect(bib).toContain('date = {2021-05-03}');
+        expect(bib).toContain('eventdate = {2021-04-20}');
+        expect(bib).toContain('urldate = {2026-01-15}');
+        expect(bib).toContain('langid = {en}');
+    });
+
+    it('prefixes a short title to the full title, as biblatex expects', () => {
+        expect(toBibTeX(rich)).toContain('title = {Logic study: Bir Çalışma}');
+    });
+
+    it('leaves the title alone when there is no short title', () => {
+        expect(toBibTeX(article)).toContain('title = {Bir Çalışma}');
+    });
+
+    it('omits the fields that are absent', () => {
+        const bib = toBibTeX(article);
+        expect(bib).not.toContain('urldate');
+        expect(bib).not.toContain('langid');
+        expect(bib).not.toContain('eventdate');
     });
 });
 

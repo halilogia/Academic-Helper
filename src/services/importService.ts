@@ -175,11 +175,14 @@ const stripValueWrapper = (raw: string): string => {
 const BIBTEX_FIELDS: Record<string, keyof CitationRecord | "issue" | "isbn"> = {
   author: "authors",
   title: "title",
+  shorttitle: "shortTitle",
   year: "year",
-  date: "year",
-  journal: "container",
+  date: "date",
+  eventdate: "eventDate",
   journaltitle: "container",
+  journal: "container",
   booktitle: "container",
+  eventtitle: "container",
   volume: "volume",
   number: "issue",
   issue: "issue",
@@ -188,6 +191,8 @@ const BIBTEX_FIELDS: Record<string, keyof CitationRecord | "issue" | "isbn"> = {
   isbn: "isbn",
   doi: "doi",
   url: "url",
+  urldate: "urlDate",
+  langid: "language",
 };
 
 export const parseBibTeX = (text: string): CitationRecord[] => {
@@ -269,6 +274,9 @@ const RIS_TAGS: Record<string, keyof CitationRecord | "issue" | "isbn" | "endPag
   SN: "isbn",
   DO: "doi",
   UR: "url",
+  LA: "language",
+  Y2: "urlDate",
+  DA: "date",
 };
 
 export const parseRis = (text: string): CitationRecord[] => {
