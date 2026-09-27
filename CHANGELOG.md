@@ -24,6 +24,12 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - `data-testid` hooks (`logo-input`, `citation-import-input`, `university-preset`) so e2e tests never rely on element type or UI language.
 
 ### Added
+- **Document language, separate from the interface language.** A selector in the header decides the language of the *cover and the exported document*: it drives the cover defaults on a new/reset document and picks the LaTeX `babel` package (`\selectlanguage{turkish}` / `\selectlanguage{english}`). A Turkish student can now work in an English interface and the other way round. Persisted under `academicHelperContentLang` and carried in the workspace snapshot and share links.
+- **Keyboard-first controls:** the reset dialog is a real modal (`role="dialog"`, `aria-modal`, labelled and described) that takes focus on open, cycles Tab and Shift+Tab inside itself, closes on Escape and returns focus to the button that opened it.
+- **Announced feedback:** the status banner is a permanent `role="status"` live region with `aria-atomic`, so a message that appears is actually announced instead of arriving together with its own container.
+- **Reachable file pickers:** the logo, bibliography and workspace inputs are `sr-only` instead of `display: none`, so they can receive focus, and their labels show a focus ring through `has-[:focus-visible]`. A shared `FileInputButton` keeps the three of them consistent.
+- Arrow keys, Home and End walk the imported bibliography list; the icon-only header controls carry `aria-label`s; a global `:focus-visible` outline is the backstop for anything that relies on the browser default.
+- `e2e/accessibility.spec.ts` — 15 tests pinning the focus trap, the Escape/restore behaviour, the live region, the keyboard-reachable pickers, the arrow-key list navigation and the document language end to end.
 - **Three more citation styles — Harvard, Turabian and GB/T 7714.** Harvard and Turabian are author-date styles; GB/T 7714 is a numbered reference list, so it renders `[n]` exactly like IEEE and is registered in `NUMBERED_STYLES`. GB/T 7714 output upper-cases the surname, drops the dots from the initials, appends the `[J]` / `[M]` document-type marker and uses a plain hyphen in page ranges.
 - `BIBLIOGRAPHY_STYLES` maps each citation style to the `natbib` / `biblatex` style used by the LaTeX export (`iee` for IEEE, `unsrt` for the other numbered style, `plainnat` for the author-date ones) instead of the previous IEEE-or-plainnat guess.
 - `citationFormats.ts` split into `citationAuthors.ts` (the per-style author-name rules) and `citationEntries.ts` (the per-style renderers), keeping every file under the 300-line lint ceiling; `citationFormats.ts` stays the public entry point.
@@ -52,7 +58,7 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - LaTeX `\&`-style escapes in a BibTeX title are no longer flagged as a useless escape by the linter.
 
 ### Notes
-`[Unreleased]` closes v1.1.0 and v1.2.0 in full, plus the LaTeX citation keys, the CSL / BibLaTeX field support and the Harvard / Turabian / GB-T 7714 styles. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
+`[Unreleased]` closes v1.1.0 and v1.2.0 in full, plus the LaTeX citation keys, the CSL / BibLaTeX field support, the Harvard / Turabian / GB-T 7714 styles, the accessibility pass and the separate document language. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
 
 ## [1.0.0] - 2026-08-25
 ### Added
@@ -82,12 +88,11 @@ Durum: `main` — 1.0.0 yayınlandı, v1.1.0 ve v1.2.0 kapandı, aşağıdaki ma
 ### 🔧 Yeni Adaylar
 
 - [ ] **Kaynakça listesi düzenleme:** İçe aktarılan kayıtlar üzerinde arama, sıralama ve tek kaydı silme; toplu dışa aktarımda yalnızca seçili kayıtlar.
-- [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları ve sayfa numaralandırma.
+- [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları, sayfa numaralandırma.
 - [ ] **İçindekiler otomatik doldurma:** Başlıklardan ve eklenen bölümlerden sayfa numaralarını hesaplama.
-- [ ] **Erişilebilirlik:** Modal odağını hapeste tutma, `aria-live` geri bildirimleri, tam klavye gezinmesi.
-- [ ] **Çoklu içerik dili:** Arayüz dili ile belge içeriği dilini ayrı ayrı seçebilme (LaTeX `babel` paketi seçimi gibi).
 
 ### 📌 Karar Notları
 
 - **Bulut senkronizasyonu bilinçli olarak hesapsız bırakıldı.** Uygulama sunucusuz çalışıyor ve mimari ilkesi veriyi tarayıcıdan çıkarmamak. Cihazlar arası taşıma JSON dosyası ve link ile çözülüyor. Gerçek bir hesap/veritabanı katmanı istenirse bu, mimari bir karar ve ayrı bir sürüm olmalı.
 - **Çoklu sayfa desteği şu an elle içerikli.** Özet ve içindekiler metni kullanıcı tarafından giriliyor; zengin metin editörü v2.0.0'ın konusu.
+- **Arayüz dili ile belge dili ayrıdır.** `academicHelperLang` arayüzü, `academicHelperContentLang` kapağı ve dışa aktarılan `.tex` dosyasını yönetir. Belge dili yalnızca sıfırlama/yeni belge varsayılanlarını ve LaTeX `babel` paketini etkiler; yazılmış içeriği değiştirmez.

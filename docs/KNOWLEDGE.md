@@ -24,8 +24,11 @@
 - **LocalStorage keys** (see `src/constants/index.ts`):
   - `academicHelperTemplates`: JSON array of saved cover templates.
   - `academicHelperLang`: UI language preference (`tr` or `en`).
+  - `academicHelperContentLang`: language of the cover and the exported `.tex` (`tr` or `en`).
   - `theme`: `light` or `dark`.
   - Cover form field values are **not** persisted.
+- **Two languages, two jobs.** The UI language only translates labels. The document language fills the cover defaults for a new/reset document and selects the LaTeX `babel` package; switching it never rewrites text the student has already typed. `document.documentElement.lang` follows the **UI** language, which is what a screen reader announces.
+- **A live region must exist before its content.** `StatusMessage` is always in the DOM and only its text changes — a region inserted together with its first message is announced unreliably. The same pattern applies to anything else that reports results.
 - **Metadata APIs**: DOI input is routed to CrossRef, ISBN-10/13 to OpenLibrary; anything else is rejected as an invalid format.
 - **Bibliography import**: `importService.ts` reads `.bib` and `.ris` (dispatch on extension, falling back to content sniffing), cleans LaTeX accents/escapes, normalises `45--67` page ranges to `45-67`, and ignores unknown entry types. Bulk export writes `bibliography.bib` / `bibliography.ris`.
 - **IEEE is a numbered style**: `formatCitation(record, style, lang, index?)` prefixes `[n]` for the styles listed in `NUMBERED_STYLES` (IEEE and GB/T 7714) and only when a list position is passed, which is how the imported bibliography list renders. Adding a new numbered style means adding it there, not editing the formatter.

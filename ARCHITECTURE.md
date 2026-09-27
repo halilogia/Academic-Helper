@@ -64,9 +64,10 @@ src/
 │   ├── CitationHelper.tsx        # DOI/ISBN input, output, style select, single-record export
 │   ├── CitationImport.tsx        # .bib/.ris upload, rendered bibliography list, bulk export
 │   ├── ExportPanel.tsx           # LaTeX copy/download + workspace export/import/share link
+│   ├── FileInputButton.tsx       # Keyboard-reachable file picker used by all three uploads
 │   ├── TemplateManager.tsx       # Save / load / delete cover presets (LocalStorage)
-│   ├── StatusMessage.tsx         # Transient feedback banner
-│   ├── ResetModal.tsx            # Confirmation modal for form reset
+│   ├── StatusMessage.tsx         # Permanent live region for transient feedback
+│   ├── ResetModal.tsx            # Modal dialog: focus trap, Escape, focus restore
 │   └── Icons.tsx                 # lucide-react re-exports
 ├── hooks/
 │   ├── useFormState.ts           # useReducer-based form state (no persistence)
@@ -101,6 +102,7 @@ e2e/
 ├── pdf-layout.spec.ts            # Drift guard + multi-page page-count assertions
 ├── citation-workflow.spec.ts     # .bib import, style switching, bulk export, university preset
 ├── export-sync.spec.ts           # LaTeX download, JSON snapshot, share-link round trip
+├── accessibility.spec.ts         # Focus trap, live region, keyboard walk, document language
 ├── fixtures/logo.png             # local logo so html2canvas never hits the network
 ├── fixtures/refs.bib             # BibTeX sample library
 └── pdf-layout.spec.ts-snapshots/ # committed visual baseline (win32)
@@ -118,4 +120,6 @@ vitest.config.ts                  # jsdom, src/**/*.{test,spec}.{ts,tsx}
 6. **Guarded export**: the PDF pipeline, the citation workflow and the export/sync panel are covered by Playwright tests that assert the real geometry, a committed screenshot baseline, the generated PDF (page count + A4 MediaBox) and the actual downloaded file contents. Regressions fail CI rather than a user's download.
 7. **One citation key everywhere**: `citeKey()` in `citationFormats.ts` produces the key for the `.bib` entry, the `\bibitem{}` and the `\cite{}`, so the LaTeX document and the exported library can never drift apart. Keys written in the running text (`[@key]`, `@key`, `[key]`) are substituted after LaTeX escaping, and only keys that exist in the library are replaced.
 8. **Snapshots are tolerant by design**: `deserializeWorkspace` fills gaps and rejects only what is unreadable, so a setup file from an older build (or hand-edited) still imports whatever it can. An unreadable file leaves the current document untouched.
-9. **LocalStorage-only state**: `academicHelperTemplates`, `academicHelperLang`, `theme`. Form field values are intentionally not persisted.
+9. **LocalStorage-only state**: `academicHelperTemplates`, `academicHelperLang`, `academicHelperContentLang`, `theme`. Form field values are intentionally not persisted.
+10. **Two languages, two jobs**: the UI language (`academicHelperLang`) only translates labels and sets `<html lang>`; the document language (`academicHelperContentLang`) fills the cover defaults for a new document and selects the LaTeX `babel` package. Switching it never rewrites text the student has already typed.
+11. **Keyboard and screen-reader contract**: the reset dialog traps focus and restores it, the status banner is a permanent live region, file pickers are `sr-only` (not `display: none`) so they can be focused, and a global `:focus-visible` outline backstops every control. `e2e/accessibility.spec.ts` pins all of it.

@@ -15,9 +15,11 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Çoklu Sayfa Desteği:** Kapak sayfasına ek olarak isteğe bağlı **Özet** ve **İçindekiler** sayfaları ekleyin; PDF her sayfa için ayrı bir A4 yaprağına yerleşir.
 - **LaTeX Dışa Aktarma:** Hazırlanan belgenin tamamını (kapak + özet + içindekiler + kaynakça) derlenebilir bir `.tex` dosyası olarak indirin veya panoya kopyalayın. Kaynakça `.tex` içine gömülü ya da `references.bib` olarak ayrı dosyaya yazılabilir; metin içine `[@anahtar]` yazarak `\cite{...}` üretin, anahtarlar panelde listelenir.
 - **CSL / BibLaTeX Alanları:** `date`, `eventdate`, `urldate`, `langid` ve `shorttitle` alanları içe aktarımda korunur ve dışa aktarımda geri yazılır.
+- **Arayüz ve Belge Dili Ayrı:** Arayüz dili ile kapak/`.tex` dosyasının dili bağımsızdır; belge dili sıfırlamadaki varsayılan değerleri ve LaTeX `babel` paketini belirler. Kalıcıdır ve kurulum anlık görüntüsünde taşınır.
+- **Klavye ve Ekran Okuyucu Desteği:** Sıfırlama penceresi odak hapsi ve `Escape` ile kapanır, dosya seçiciler klavyeyle erişilebilir, durum mesajları canlı bölge olarak okunur, kaynakça listesi ok tuşlarıyla gezilir.
 - **Hesapsız Senkronizasyon:** Kurulumu `.ahelper.json` dosyası olarak dışa aktarın, başka bir cihazda geri yükleyin veya tamamını linkin içinde taşıyan bir paylaşım linki kopyalayın. Sunucu yok, veri sadece sizin gönderdiğiniz yere gider.
 - **Şablon Yönetimi:** Sık kullandığınız kapak bilgilerini şablon olarak kaydedebilir ve daha sonra tek tıkla tekrar yükleyebilirsiniz.
-- **Çok Dilli Destek:** Arayüz ve varsayılan içerikler için Türkçe ve İngilizce dil desteği mevcuttur.
+- **Çok Dilli Destek:** Arayüz dili (`academicHelperLang`) ile belge dili (`academicHelperContentLang`) birbirinden bağımsızdır; ikisi de Türkçe ve İngilizce destekler.
 - **Font Garantisi:** Sistem öncelikli olarak bilgisayarınızdaki "Times New Roman" fontunu kullanır. Bulunamazsa Google Fonts üzerinden alternatifleri yükleyerek çıktının her zaman doğru görünmesini sağlar.
 - **Logo Yönetimi:** Varsayılan üniversite logosu ile açılır. İsterseniz kendi logonuzu yükleyebilir veya logoyu kaldırabilirsiniz.
 
