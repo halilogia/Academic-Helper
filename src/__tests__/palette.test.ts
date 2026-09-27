@@ -72,8 +72,10 @@ describe('Tailwind palette stays html2canvas compatible', () => {
         expect([...new Set(missing)]).toEqual([]);
     });
 
-    it('keeps the cover pinned to literal colours', () => {
-        expect(css).toMatch(/#print-area,\s*\n#print-area \*/);
+    it('keeps every printed page pinned to literal colours and A4 geometry', () => {
+        expect(css).toMatch(/\.ah-page\s*\{[^}]*width:\s*210mm/);
+        expect(css).toMatch(/\.ah-page\s*\{[^}]*height:\s*1122px/);
+        expect(css).toMatch(/\.ah-page,\s*\n\.ah-page \*/);
         expect(css).not.toMatch(/#[0-9a-f]*\s*oklch/i);
     });
 });
