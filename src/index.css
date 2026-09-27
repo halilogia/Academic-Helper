@@ -1,12 +1,53 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Times+New+Roman:wght@400;700&display=swap');
 
 @theme {
   --font-sans: "Times New Roman", "Times", "serif";
+
+  /*
+   * Tailwind v4 ships its palette as CSS Color 4 `oklch()`. html2canvas (used
+   * by html2pdf.js) throws "Attempting to parse an unsupported color function"
+   * on those, which aborts PDF generation entirely and looks like page drift.
+   * Pin every shade the app actually uses to plain sRGB hex so the export is
+   * deterministic. Keep this list in sync with the colour utilities in src/.
+   */
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-900: #7f1d1d;
+  --color-yellow-500: #eab308;
+  --color-yellow-600: #ca8a04;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
-
-@import url('https://fonts.googleapis.com/css2?family=Times+New+Roman:wght@400;700&display=swap');
 
 @media print {
     body { background: white; }
@@ -14,7 +55,25 @@
     .print-hidden { display: none !important; }
 }
 
+/*
+ * The cover is rasterised by html2canvas, which only understands a narrow
+ * subset of CSS. Keep #print-area on literal sRGB values and Times New Roman
+ * so the generated A4 page matches the on-screen preview pixel for pixel.
+ */
+#print-area,
+#print-area * {
+    color: #000000;
+    background-color: transparent;
+    border-color: #000000;
+}
+
 #print-area {
     /* Times New Roman explicitly for the A4 page */
     font-family: 'Times New Roman', Times, serif;
+    background-color: #ffffff;
 }
+
+#print-area img {
+    background-color: #ffffff;
+}
+

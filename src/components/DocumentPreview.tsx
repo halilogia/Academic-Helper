@@ -27,7 +27,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                     ref={printAreaRef}
                     className="bg-white w-[210mm] h-[296mm] overflow-hidden relative flex flex-col items-center py-[3cm] px-[2.5cm] text-black print:w-full"
                 >
-                    <div className="mb-6 flex justify-center items-center h-32 w-full overflow-hidden shrink-0">
+                    <div className="mb-6 flex justify-center items-center h-32 w-full overflow-hidden shrink-0 break-words">
                         {!logoUrl ? (
                             <div className="h-24 w-24 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-xs text-center p-2 select-none print-hidden" data-html2canvas-ignore="true">
                                 {t('no_logo')}
@@ -48,7 +48,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                         )}
                     </div>
             
-                    <div className="text-center mb-[4cm] w-full shrink-0">
+                    <div className="flex-1 min-h-0 w-full text-center mb-[1cm] shrink-0 break-words">
                         <div className="text-[16pt] font-bold leading-tight">
                             {formData.headerLine1}
                         </div>
@@ -59,20 +59,20 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                             {formData.headerLine3}
                         </div>
                     </div>
-            
-                    <div className="text-center mb-[2cm] w-full shrink-0">
+
+                    <div className="flex-1 min-h-0 w-full text-center mb-[0.8cm] shrink-0 break-words">
                         <div className="text-[14pt] font-bold">
                             {formData.subject}
                         </div>
                     </div>
-            
-                    <div className="text-center mb-[3cm] w-full shrink-0">
+
+                    <div className="flex-1 min-h-0 w-full text-center mb-[0.8cm] shrink-0 break-words">
                         <div className="text-[12pt]">
                             {formData.assignmentType}
                         </div>
                     </div>
-            
-                    <div className="text-center mb-[2cm] w-full space-y-[1cm] shrink-0">
+
+                    <div className="text-center w-full space-y-[1cm] shrink-0 break-words">
                         <div className="text-[12pt] flex flex-col gap-1">
                             <div>{formData.studentName}</div>
                             <div>{formData.studentNumber}</div>
