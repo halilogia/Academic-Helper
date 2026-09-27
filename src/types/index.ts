@@ -51,6 +51,53 @@ export interface Template {
     logo: string;
 }
 
+export interface AbstractPage {
+    enabled: boolean;
+    title: string;
+    body: string;
+    keywords: string;
+}
+
+export interface TocItem {
+    id: string;
+    title: string;
+    /** Page label as it should appear in the printed table of contents. */
+    page: string;
+}
+
+export interface TocPage {
+    enabled: boolean;
+    title: string;
+    items: TocItem[];
+}
+
+/**
+ * Everything that can be carried between devices. Embedded logo data URLs are
+ * intentionally dropped when a snapshot is turned into a share link, see
+ * `syncService.ts`.
+ */
+export interface Workspace {
+    version: 1;
+    lang: Language;
+    theme: string;
+    form: FormData;
+    abstractPage: AbstractPage;
+    tocPage: TocPage;
+    templates: Template[];
+    citations: CitationRecord[];
+}
+
+/** A snapshot as it comes back from a file or a link: every field is optional. */
+export interface WorkspaceSnapshot {
+    lang?: Language;
+    theme?: string;
+    form?: Partial<FormData>;
+    abstractPage?: Partial<AbstractPage>;
+    tocPage?: Partial<TocPage>;
+    templates?: Template[];
+    citations?: CitationRecord[];
+}
+
 export type FormAction =
     | { type: 'UPDATE_FIELD'; field: string; value: string }
     | { type: 'RESET_FORM'; initialState: FormData }

@@ -1,90 +1,6 @@
-export interface TranslationKeys {
-    title: string;
-    app_title: string;
-    reset: string;
-    save: string;
-    download_pdf: string;
-    generating: string;
-    saved_templates: string;
-    citation_helper_title: string;
-    citation_placeholder: string;
-    search: string;
-    create: string;
-    searching: string;
-    citation_copied: string;
-    copy_error: string;
-    logo_settings: string;
-    logo_help: string;
-    change_logo: string;
-    upload_logo: string;
-    reset_logo: string;
-    top_section: string;
-    university_name: string;
-    faculty_institute: string;
-    middle_section: string;
-    subject_title: string;
-    details_section: string;
-    assignment_type: string;
-    student_name_surname: string;
-    student_number: string;
-    advisor_title: string;
-    advisor_name_surname: string;
-    city: string;
-    year: string;
-    no_logo: string;
-    image_load_error: string;
-    please_reupload: string;
-    university_logo: string;
-    confirmation: string;
-    reset_confirmation_text: string;
-    cancel: string;
-    yes_reset: string;
-    enter_template_name: string;
-    template_saved: string;
-    template_loaded: string;
-    template_delete_confirm: string;
-    template_deleted: string;
-    pdf_validation_error: string;
-    invalid_image_error: string;
-    pdf_engine_error: string;
-    pdf_generating_wait: string;
-    pdf_success: string;
-    general_error: string;
-    default_subject: string;
-    default_assignment_type: string;
-    default_student_name: string;
-    default_student_number: string;
-    default_advisor_label: string;
-    default_advisor_name: string;
-    default_city: string;
-    default_university: string;
-    default_institute: string;
-    no_article_found: string;
-    invalid_format_error: string;
-    no_book_found: string;
-    no_author: string;
-    no_title: string;
-    no_publisher: string;
-    not_available: string;
-    citation_style_label: string;
-    export_label: string;
-    export_bibtex: string;
-    export_ris: string;
-    citation_exported: string;
-    copy_citation: string;
-    citation_import_label: string;
-    citation_import_help: string;
-    citation_import_done: string;
-    citation_import_empty: string;
-    citation_import_failed: string;
-    citation_import_list_title: string;
-    citation_import_clear: string;
-    citation_export_all_label: string;
-    citation_export_all_done: string;
-    university_preset_label: string;
-    university_preset_placeholder: string;
-    university_preset_applied: string;
-}
+﻿import { TranslationKeys } from './types/i18n';
+
+export type { TranslationKeys };
 
 export const translations: Record<'en' | 'tr', TranslationKeys> = {
     en: {
@@ -172,7 +88,36 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         citation_export_all_done: "'{count}' records downloaded.",
         university_preset_label: "University preset",
         university_preset_placeholder: "Select a university...",
-        university_preset_applied: "University preset applied."
+        university_preset_applied: "University preset applied.",
+        keywords: "Keywords",
+        abstract_page: "Abstract page",
+        default_abstract_title: "Abstract",
+        default_toc_title: "Contents",
+        abstract_title: "Abstract heading",
+        abstract_body: "Abstract text",
+        abstract_keywords: "Keywords, comma separated",
+        toc_page: "Table of contents page",
+        toc_title: "Table of contents heading",
+        toc_add_item: "Add entry",
+        toc_item_title: "Section title",
+        toc_item_page: "Page",
+        toc_remove_item: "Remove entry",
+        latex_title: "LaTeX",
+        latex_copy: "Copy source",
+        latex_download: "Download .tex",
+        latex_copied: "LaTeX source copied to clipboard!",
+        sync_title: "Sync",
+        sync_export: "Export setup",
+        sync_import: "Import setup",
+        sync_share_link: "Copy share link",
+        sync_apply_link: "Load shared setup",
+        sync_help: "No account and no server: the setup travels as a JSON file or inside the link itself, so it only goes where you put it.",
+        sync_exported: "Setup exported.",
+        sync_imported: "Setup imported.",
+        sync_link_copied: "Share link copied to clipboard!",
+        sync_link_ready: "A shared setup was found in this link. Load it?",
+        sync_link_invalid: "This link does not contain a readable setup.",
+        sync_images_dropped: "{count} embedded image(s) were left out of the link to keep it short."
     },
     tr: {
         title: "Akademik Yardımcı: Ödev Kapağı & Kaynakça Oluşturucu",
@@ -259,6 +204,35 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         citation_export_all_done: "'{count}' kayıt indirildi.",
         university_preset_label: "Üniversite Şablonu",
         university_preset_placeholder: "Üniversite seçin...",
-        university_preset_applied: "Üniversite şablonu uygulandı."
+        university_preset_applied: "Üniversite şablonu uygulandı.",
+        keywords: "Anahtar Kelimeler",
+        abstract_page: "Özet sayfası",
+        default_abstract_title: "Özet",
+        default_toc_title: "İçindekiler",
+        abstract_title: "Özet başlığı",
+        abstract_body: "Özet metni",
+        abstract_keywords: "Anahtar kelimeler, virgülle ayırın",
+        toc_page: "İçindekiler sayfası",
+        toc_title: "İçindekiler başlığı",
+        toc_add_item: "Satır ekle",
+        toc_item_title: "Bölüm başlığı",
+        toc_item_page: "Sayfa",
+        toc_remove_item: "Satırı sil",
+        latex_title: "LaTeX",
+        latex_copy: "Kaynağı kopyala",
+        latex_download: ".tex indir",
+        latex_copied: "LaTeX kaynağı panoya kopyalandı!",
+        sync_title: "Senkronizasyon",
+        sync_export: "Kurulumu dışa aktar",
+        sync_import: "Kurulumu içe aktar",
+        sync_share_link: "Paylaşım linkini kopyala",
+        sync_apply_link: "Paylaşılan kurulumu yükle",
+        sync_help: "Hesap ve sunucu yok: kurulum bir JSON dosyası ya da linkin içinde taşınır, böylece cihazınızdan başka bir yere ancak siz gönderirsiniz.",
+        sync_exported: "Kurulum dışa aktarıldı.",
+        sync_imported: "Kurulum içe aktarıldı.",
+        sync_link_copied: "Paylaşım linki panoya kopyalandı!",
+        sync_link_ready: "Bu linkte paylaşılmış bir kurulum bulundu. Yüklensin mi?",
+        sync_link_invalid: "Bu link okunabilir bir kurulum içermiyor.",
+        sync_images_dropped: "Linki kısa tutmak için {count} gömülü görsel çıkarıldı."
     }
 };
