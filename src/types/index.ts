@@ -28,6 +28,17 @@ export interface CitationRecord {
     url?: string;
     /** Original identifier the record was resolved from. */
     sourceId: string;
+    /* --- CSL / BibLaTeX fields, preserved verbatim on import --- */
+    /** Full date as written in the source (`2021-05-03`), when available. */
+    date?: string;
+    /** Date of the conference the paper was presented at. */
+    eventDate?: string;
+    /** Date the online version was consulted (BibLaTeX `urldate`). */
+    urlDate?: string;
+    /** BCP 47 language tag (BibLaTeX `langid`). */
+    language?: string;
+    /** Short form used in the running text (BibLaTeX `shorttitle`). */
+    shortTitle?: string;
 }
 
 export interface FormData {

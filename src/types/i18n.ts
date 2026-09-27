@@ -101,6 +101,12 @@
     latex_copy: string;
     latex_download: string;
     latex_copied: string;
+    latex_download_bib: string;
+    latex_bibliography: string;
+    latex_bibliography_inline: string;
+    latex_bibliography_file: string;
+    latex_cite_keys: string;
+    latex_bib_downloaded: string;
     sync_title: string;
     sync_export: string;
     sync_import: string;

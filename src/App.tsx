@@ -1,13 +1,12 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 import { translations, TranslationKeys } from './i18n';
 import './index.css';
 
 // Types & Constants
-import { Language, Template, WorkspaceSnapshot } from './types';
+import { Language, WorkspaceSnapshot } from './types';
 import { citationToPlainText } from './services/citationFormats';
 import {
-    TEMPLATES_KEY,
     LANG_KEY,
     THEME_KEY,
     DEFAULT_LOGO,
@@ -20,6 +19,7 @@ import { useFormState } from './hooks/useFormState';
 import { useCitation } from './hooks/useCitation';
 import { useDocumentPages } from './hooks/useDocumentPages';
 import { usePdfExport } from './hooks/usePdfExport';
+import { useTemplates } from './hooks/useTemplates';
 import { useTransfer } from './hooks/useTransfer';
 
 // Components
@@ -40,10 +40,6 @@ export default function App() {
     const [imgError, setImgError] = useState(false);
     const [statusMsg, setStatusMsg] = useState("");
     const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || 'light');
-    const [templates, setTemplates] = useState<Template[]>(() => {
-        const saved = localStorage.getItem(TEMPLATES_KEY);
-        return saved ? JSON.parse(saved) : [];
-    });
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -77,9 +73,6 @@ export default function App() {
         localStorage.setItem(THEME_KEY, theme);
     }, [theme]);
 
-    useEffect(() => {
-        localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates));
-    }, [templates]);
 
     // --- Actions ---
     const showStatus = useCallback((msg: string) => {
@@ -168,6 +161,15 @@ export default function App() {
     // PDF Hook
     const { isDownloading, handleDownloadPdf } = usePdfExport({ stackRef: printStackRef, form: formData, lang, t, showStatus });
 
+    // Templates Hook
+    const { templates, setTemplates, handleSaveTemplate, handleLoadTemplate, handleDeleteTemplate } = useTemplates({
+        form: formData,
+        logo: logoUrl,
+        loadFormState,
+        setLogo: setLogoUrl,
+        t,
+        showStatus,
+    });
     // Transfer Hook (LaTeX + workspace sync)
     const applyWorkspace = useCallback((snapshot: WorkspaceSnapshot) => {
         if (snapshot.form) loadFormState({ ...getInitialData(lang), ...snapshot.form });
@@ -179,7 +181,7 @@ export default function App() {
             localStorage.setItem(LANG_KEY, snapshot.lang);
         }
         if (snapshot.theme) setTheme(snapshot.theme);
-    }, [lang, loadFormState, applyPages, setImportedRecords]);
+    }, [lang, loadFormState, applyPages, setImportedRecords, setTemplates]);
 
     const transfer = useTransfer({
         form: formData,
@@ -218,31 +220,6 @@ export default function App() {
         showStatus(t('university_preset_applied'));
     };
 
-    const handleSaveTemplate = () => {
-        const name = prompt(t('enter_template_name'));
-        if (name && name.trim()) {
-            const newTemplate = { id: Date.now(), name: name.trim(), data: formData, logo: logoUrl };
-            setTemplates(prev => [...prev, newTemplate]);
-            showStatus(t('template_saved', { name: name.trim() }));
-        }
-    };
-
-    const handleLoadTemplate = (templateId: number) => {
-        const template = templates.find(t => t.id === templateId);
-        if (template) {
-            loadFormState(template.data);
-            setLogoUrl(template.logo);
-            showStatus(t('template_loaded', { name: template.name }));
-        }
-    };
-
-    const handleDeleteTemplate = (templateId: number) => {
-        const template = templates.find(t => t.id === templateId);
-        if (template && window.confirm(t('template_delete_confirm', { name: template.name }))) {
-            setTemplates(prev => prev.filter(t => t.id !== templateId));
-            showStatus(t('template_deleted', { name: template.name }));
-        }
-    };
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(citationToPlainText(formattedCitation)).then(() => {
@@ -300,6 +277,10 @@ export default function App() {
                     <ExportPanel
                         onCopyLatex={transfer.copyLatex}
                         onDownloadLatex={transfer.downloadLatex}
+                        bibliographyMode={transfer.bibliographyMode}
+                        onBibliographyModeChange={transfer.setBibliographyMode}
+                        citeKeys={transfer.citeKeys}
+                        onDownloadReferencesBib={transfer.downloadReferencesBib}
                         onDownloadWorkspace={transfer.downloadWorkspace}
                         onImportWorkspace={transfer.importWorkspace}
                         onCopyShareLink={transfer.copyShareLink}

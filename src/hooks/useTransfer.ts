@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { TranslationKeys } from '../i18n';
 import { AbstractPage, CitationRecord, CitationStyle, FormData, Language, Template, TocPage, Workspace, WorkspaceSnapshot } from '../types';
-import { LATEX_FILE_NAME, workspaceToLatex } from '../services/latexExport';
+import { LATEX_FILE_NAME, libraryCiteKeys, REFERENCES_BIB_FILE, referencesLatex, workspaceToLatex } from '../services/latexExport';
 import {
     decodeShareLink,
     deserializeWorkspace,
@@ -11,6 +11,9 @@ import {
     workspaceFileName,
 } from '../services/syncService';
 import { downloadTextFile } from './useCitation';
+
+/** Where the LaTeX export puts the bibliography. */
+export type BibliographyMode = 'inline' | 'file';
 
 type T = (key: keyof TranslationKeys, params?: Record<string, string>) => string;
 
@@ -48,6 +51,7 @@ export function useTransfer({
     applyWorkspace,
 }: UseTransferOptions) {
     const [pendingSnapshot, setPendingSnapshot] = useState<WorkspaceSnapshot | null>(null);
+    const [bibliographyMode, setBibliographyMode] = useState<BibliographyMode>('inline');
 
     const snapshot = (): Workspace => ({
         version: 1,
@@ -61,8 +65,8 @@ export function useTransfer({
     });
 
     const latex = useCallback(
-        () => workspaceToLatex({ form, abstractPage, tocPage, records, style, title: form.subject }),
-        [form, abstractPage, tocPage, records, style],
+        () => workspaceToLatex({ form, abstractPage, tocPage, records, style, title: form.subject, bibliography: bibliographyMode }),
+        [form, abstractPage, tocPage, records, style, bibliographyMode],
     );
 
     const copyLatex = () => {
@@ -75,6 +79,14 @@ export function useTransfer({
     const downloadLatex = () => {
         downloadTextFile(latex(), LATEX_FILE_NAME);
         showStatus(t('latex_copied'));
+    };
+
+    /** The library as a BibTeX file, using the same keys as the `.tex`. */
+    const downloadReferencesBib = () => {
+        const bib = referencesLatex(records);
+        if (!bib) return;
+        downloadTextFile(bib, REFERENCES_BIB_FILE);
+        showStatus(t('latex_bib_downloaded'));
     };
 
     const downloadWorkspace = () => {
@@ -133,6 +145,10 @@ export function useTransfer({
         applyShareLink,
         copyLatex,
         downloadLatex,
+        bibliographyMode,
+        setBibliographyMode,
+        citeKeys: libraryCiteKeys(records),
+        downloadReferencesBib,
         downloadWorkspace,
         importWorkspace,
         copyShareLink,
