@@ -24,7 +24,10 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - `data-testid` hooks (`logo-input`, `citation-import-input`, `university-preset`) so e2e tests never rely on element type or UI language.
 
 ### Added
-- **Multi-page documents:** optional abstract and table-of-contents sheets are printed after the cover, each on its own A4 page, and the live preview shows the whole stack.
+- **LaTeX citation keys:** `citeKey` is now shared by the BibTeX export and the LaTeX export, so a `\cite{ylmaz2021study}` resolves to the same entry. Write a key in the running text as `[@key]`, `@key` or `[key]` and the exporter turns it into `\cite{key}`; anything that is not a known key (a bracketed aside, an email address) is left alone. The panel lists the keys of the current library.
+- **Bibliography as a companion `.bib` file:** the LaTeX panel can emit `\bibliographystyle` + `\bibliography{references}` instead of an inline `thebibliography`, and download `references.bib` alongside. The style follows the citation style (`iee` for IEEE, `plainnat` otherwise) and `natbib` is only loaded when there is something to cite.
+- **CSL / BibLaTeX fields are preserved:** `date`, `eventdate`, `urldate`, `langid` and `shorttitle` survive an import and are written back out, with the short title prefixed to the full title the way biblatex expects. The RIS equivalents (`LA`, `Y2`, `DA`) are read as well. Duplicate citation keys are de-duplicated instead of producing invalid BibTeX.
+- Multi-page documents: optional abstract and table-of-contents sheets are printed after the cover, each on its own A4 page, and the live preview shows the whole stack.
 - **LaTeX export** (`src/services/latexExport.ts`): the cover, abstract, table of contents and bibliography compile into one `academic-helper.tex` with a preamble that mirrors the printed layout (A4, 3 cm / 2.5 cm margins, `newtxtext`, centred section headings). Turkish characters are written as LaTeX macros and the specials are escaped. Copy to clipboard or download.
 - **Account-free sync** (`src/services/syncService.ts`): the whole setup (form, language, theme, templates, abstract, contents, imported bibliography) is exported as an `.ahelper.json` snapshot or carried inside a `#w=<base64url>` share link. Embedded logo data URLs are dropped from links so the URL stays usable, and the fragment is consumed on load so a reload does not re-apply it. Snapshots are read tolerantly: an unreadable file is reported and the current document is left untouched.
 - `ExportPanel` and `ExtraPages` components, plus `useDocumentPages`, `usePdfExport` and `useTransfer` hooks, so `App.tsx` stays a composition root.
@@ -45,7 +48,7 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - LaTeX `\&`-style escapes in a BibTeX title are no longer flagged as a useless escape by the linter.
 
 ### Notes
-`[Unreleased]` closes v1.1.0 and v1.2.0 in full. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
+`[Unreleased]` closes v1.1.0 and v1.2.0 in full, plus the LaTeX citation keys and the CSL / BibLaTeX field support. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
 
 ## [1.0.0] - 2026-08-25
 ### Added
@@ -75,8 +78,6 @@ Durum: `main` — 1.0.0 yayınlandı, v1.1.0 ve v1.2.0 kapandı, aşağıdaki ma
 ### 🔧 Yeni Adaylar
 
 - [ ] **Kaynakça listesi düzenleme:** İçe aktarılan kayıtlar üzerinde arama, sıralama ve tek kaydı silme; toplu dışa aktarımda yalnızca seçili kayıtlar.
-- [ ] **Kaynakça için LaTeX etiketleri:** Dışa aktarımda `\cite{...}` anahtarları üretme ve kaynak defteri (`thebibliography` yerine `.bib`) seçeneği.
-- [ ] **CSL / BibLaTeX desteği:** `@article*` alanları (urldate, langid, shorttitle) ve `date`/`eventdate` gibi alanların içe aktarımda korunması.
 - [ ] **Daha fazla stil:** Harvard, Turabian, GB/T 7714 (Çin kaynakça standardı) vb.
 - [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları ve sayfa numaralandırma.
 - [ ] **İçindekiler otomatik doldurma:** Başlıklardan ve eklenen bölümlerden sayfa numaralarını hesaplama.

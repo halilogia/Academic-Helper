@@ -71,11 +71,12 @@ src/
 │   ├── useCitation.ts            # Citation record, style, imported library, export handlers
 │   ├── useDocumentPages.ts       # Abstract + table-of-contents state
 │   ├── usePdfExport.ts           # Validation, file name, html2pdf call
-│   └── useTransfer.ts            # LaTeX source, workspace snapshot, share link
+│   ├── useTemplates.ts           # Cover presets (LocalStorage)
+│   └── useTransfer.ts            # LaTeX source, bibliography mode, workspace snapshot, share link
 ├── services/
 │   ├── citationService.ts        # DOI → CrossRef, ISBN → OpenLibrary
-│   ├── citationFormats.ts        # APA 7 / MLA 9 / Chicago 17 / IEEE + toBibTeX + toRis
-│   ├── importService.ts          # BibTeX / RIS readers + LaTeX cleanup
+│   ├── citationFormats.ts        # APA 7 / MLA 9 / Chicago 17 / IEEE, citeKey, toBibTeX, toRis
+│   ├── importService.ts          # BibTeX / RIS readers, LaTeX cleanup, CSL/BibLaTeX fields
 │   ├── latexExport.ts            # Cover / abstract / TOC / bibliography → compilable .tex
 │   ├── syncService.ts            # Workspace snapshot, JSON + base64url share link
 │   └── __tests__/                # Vitest unit tests for the five services
@@ -111,5 +112,6 @@ vitest.config.ts                  # jsdom, src/**/*.{test,spec}.{ts,tsx}
 4. **html2canvas-safe colours**: html2canvas cannot parse CSS Color 4 `oklch()`, which is what Tailwind v4 emits by default. Every shade used by the app is declared as sRGB hex in the `@theme` block of `index.css`, and `src/__tests__/palette.test.ts` fails if a colour utility appears without a matching hex override.
 5. **Graceful Font Fallback**: local `Times New Roman` first, then `Times`/`serif`, with a Google Fonts import as the network fallback.
 6. **Guarded export**: the PDF pipeline, the citation workflow and the export/sync panel are covered by Playwright tests that assert the real geometry, a committed screenshot baseline, the generated PDF (page count + A4 MediaBox) and the actual downloaded file contents. Regressions fail CI rather than a user's download.
-7. **Snapshots are tolerant by design**: `deserializeWorkspace` fills gaps and rejects only what is unreadable, so a setup file from an older build (or hand-edited) still imports whatever it can. An unreadable file leaves the current document untouched.
-8. **LocalStorage-only state**: `academicHelperTemplates`, `academicHelperLang`, `theme`. Form field values are intentionally not persisted.
+7. **One citation key everywhere**: `citeKey()` in `citationFormats.ts` produces the key for the `.bib` entry, the `\bibitem{}` and the `\cite{}`, so the LaTeX document and the exported library can never drift apart. Keys written in the running text (`[@key]`, `@key`, `[key]`) are substituted after LaTeX escaping, and only keys that exist in the library are replaced.
+8. **Snapshots are tolerant by design**: `deserializeWorkspace` fills gaps and rejects only what is unreadable, so a setup file from an older build (or hand-edited) still imports whatever it can. An unreadable file leaves the current document untouched.
+9. **LocalStorage-only state**: `academicHelperTemplates`, `academicHelperLang`, `theme`. Form field values are intentionally not persisted.

@@ -13,7 +13,8 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Kaynakça İçe/Dışa Aktarma:** Zotero, Mendeley veya JabRef'ten aldığınız `.bib` / `.ris` dosyasını yükleyip tüm kayıtları seçtiğiniz stilde listeleyebilir, tek kaydı kopyalamak için seçebilir ve tüm kütüphaneyi tek dosya olarak `.bib` / `.ris` olarak indirebilirsiniz.
 - **Üniversite Şablonları:** ODTÜ, Hacettepe, Gazi, İTÜ, Boğaziçi, Marmara, İstanbul ve Ege için hazır üniversite adı ve şehir şablonları.
 - **Çoklu Sayfa Desteği:** Kapak sayfasına ek olarak isteğe bağlı **Özet** ve **İçindekiler** sayfaları ekleyin; PDF her sayfa için ayrı bir A4 yaprağına yerleşir.
-- **LaTeX Dışa Aktarma:** Hazırlanan belgenin tamamını (kapak + özet + içindekiler + kaynakça) derlenebilir bir `.tex` dosyası olarak indirin veya panoya kopyalayın.
+- **LaTeX Dışa Aktarma:** Hazırlanan belgenin tamamını (kapak + özet + içindekiler + kaynakça) derlenebilir bir `.tex` dosyası olarak indirin veya panoya kopyalayın. Kaynakça `.tex` içine gömülü ya da `references.bib` olarak ayrı dosyaya yazılabilir; metin içine `[@anahtar]` yazarak `\cite{...}` üretin, anahtarlar panelde listelenir.
+- **CSL / BibLaTeX Alanları:** `date`, `eventdate`, `urldate`, `langid` ve `shorttitle` alanları içe aktarımda korunur ve dışa aktarımda geri yazılır.
 - **Hesapsız Senkronizasyon:** Kurulumu `.ahelper.json` dosyası olarak dışa aktarın, başka bir cihazda geri yükleyin veya tamamını linkin içinde taşıyan bir paylaşım linki kopyalayın. Sunucu yok, veri sadece sizin gönderdiğiniz yere gider.
 - **Şablon Yönetimi:** Sık kullandığınız kapak bilgilerini şablon olarak kaydedebilir ve daha sonra tek tıkla tekrar yükleyebilirsiniz.
 - **Çok Dilli Destek:** Arayüz ve varsayılan içerikler için Türkçe ve İngilizce dil desteği mevcuttur.

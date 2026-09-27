@@ -19,6 +19,8 @@
 - **Fonts and images block the raster**: the default logo points at a remote host, so html2canvas can stall or taint the canvas. Tests use the local `e2e/fixtures/logo.png`.
 - **File inputs need test ids.** The panel has three `<input type="file">` (logo, bibliography import, workspace import), so e2e tests address them by `data-testid`, never by element type.
 - **LaTeX export is a compiler, not a copy.** `latexExport.ts` escapes the LaTeX specials and writes Turkish letters as macros (`ş` → `\c{s}`, `İ` → `\.{I}`, `ğ` → `\u{g}`). Watch the class in `texTr`'s replace: a letter missing there is emitted raw and the document will not compile.
+- **One citation key, three exports.** `citeKey()` in `citationFormats.ts` is the single source for the `.bib` key, the `\bibitem{}` key and the `\cite{}` key. It skips leading stop words so "A Study of Logic" becomes `…2021study`, not `…2021a`; `citeKeys()` appends a counter so a repeated key cannot produce invalid BibTeX.
+- **Cite keys are substituted after escaping.** `applyCiteKeys` runs on the already-escaped text, otherwise `texTr` would turn `\cite{key}`'s braces into `\{`. Only keys that exist in the library are replaced, so `[dipnot]` survives.
 - **LocalStorage keys** (see `src/constants/index.ts`):
   - `academicHelperTemplates`: JSON array of saved cover templates.
   - `academicHelperLang`: UI language preference (`tr` or `en`).
