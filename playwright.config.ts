@@ -12,6 +12,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   timeout: 60_000,
   expect: { timeout: 10_000 },
+  // The visual baseline was captured on Windows; other platforms differ in font
+  // rasterisation, so the screenshot comparison only runs on the reference OS.
+  grepInvert: process.platform === 'win32' ? undefined : /screenshot matches the A4 baseline/,
   use: {
     baseURL: BASE_URL,
     acceptDownloads: true,

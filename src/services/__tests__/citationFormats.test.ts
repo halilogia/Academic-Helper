@@ -5,10 +5,13 @@ import {
     toBibTeX,
     toRis,
     serializeExport,
+    serializeAll,
     exportFileName,
+    bulkExportFileName,
     citationToHtml,
     citationToPlainText,
 } from '../citationFormats';
+import { parseRis } from '../importService';
 
 export const article: CitationRecord = {
     kind: 'article',
@@ -36,7 +39,7 @@ export const book: CitationRecord = {
     sourceId: '9780521',
 };
 
-const styles: CitationStyle[] = ['apa7', 'mla9', 'chicago17'];
+const styles: CitationStyle[] = ['apa7', 'mla9', 'chicago17', 'ieee'];
 const allRecords = () => [article, book];
 
 describe('formatCitation', () => {
@@ -103,7 +106,7 @@ describe('formatCitation', () => {
         expect(out).not.toContain('Fam19,');
     });
 
-    it('formats books for all three styles with ISBN', () => {
+    it('formats books for all styles with ISBN', () => {
         for (const style of styles) {
             expect(formatCitation(book, style, 'en')).toContain('ISBN 9780521');
         }
@@ -180,6 +183,72 @@ describe('serializeExport', () => {
     it('dispatches to the right format', () => {
         expect(serializeExport(article, 'ris')).toBe(toRis(article));
         expect(serializeExport(article, 'bibtex')).toBe(toBibTeX(article));
+    });
+});
+
+describe('IEEE style', () => {
+    it('formats an article with initials-first authors, vol./no./pp. and a trailing year', () => {
+        expect(formatCitation(article, 'ieee', 'en')).toBe(
+            'A. Yılmaz and E. Kaya, “Bir Çalışma,” *Felsefe Dergisi*, vol. 12, no. 3, pp. 45–67, 2021. https://doi.org/10.1234/abc.5678',
+        );
+    });
+
+    it('writes initials without spaces and keeps hyphens in given names', () => {
+        const hyphenated: CitationRecord = {
+            ...article,
+            authors: [{ family: 'Dupont', given: 'Jean-Paul Marie' }],
+        };
+        expect(formatCitation(hyphenated, 'ieee', 'en')).toContain('J.-P. M. Dupont');
+    });
+
+    it('collapses more than two authors to "et al."', () => {
+        const many: CitationRecord = {
+            ...article,
+            authors: [
+                { family: 'A', given: 'One' },
+                { family: 'B', given: 'Two' },
+                { family: 'C', given: 'Three' },
+            ],
+        };
+        expect(formatCitation(many, 'ieee', 'en')).toContain('O. A et al.');
+    });
+
+    it('formats a book with an italic title and omits the reference number by default', () => {
+        const out = formatCitation(book, 'ieee', 'en');
+        expect(out).toBe('I. Kant, *Saf Aklın Eleştirisi.* Cambridge Press, 1781. ISBN 9780521.');
+        expect(out).not.toMatch(/^\[\d+\]/);
+    });
+
+    it('prefixes the [n] reference number when a list position is given', () => {
+        expect(formatCitation(article, 'ieee', 'en', 3)).toMatch(/^\[3\] A\. Yılmaz/);
+    });
+
+    it('does not number the non-IEEE styles', () => {
+        for (const style of ['apa7', 'mla9', 'chicago17'] as CitationStyle[]) {
+            expect(formatCitation(article, style, 'en', 3)).not.toMatch(/^\[\d+\]/);
+        }
+    });
+});
+
+describe('serializeAll', () => {
+    it('joins every record into a single file', () => {
+        const out = serializeAll([article, book], 'ris');
+        expect(out.match(/^TY {2}- /gm)).toHaveLength(2);
+        expect(out).toContain('TI  - Bir Çalışma');
+        expect(out).toContain('TI  - Saf Aklın Eleştirisi');
+    });
+
+    it('round-trips through the RIS parser', () => {
+        const records = parseRis(serializeAll([article, book], 'ris'));
+        expect(records).toHaveLength(2);
+        expect(records[0].title).toBe('Bir Çalışma');
+        expect(records[0].authors[0]).toEqual({ family: 'Yılmaz', given: 'Ahmet' });
+        expect(records[1].kind).toBe('book');
+    });
+
+    it('uses a fixed file name for the whole library', () => {
+        expect(bulkExportFileName('bibtex')).toBe('bibliography.bibtex');
+        expect(bulkExportFileName('ris')).toBe('bibliography.ris');
     });
 });
 

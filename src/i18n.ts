@@ -72,6 +72,18 @@ export interface TranslationKeys {
     export_ris: string;
     citation_exported: string;
     copy_citation: string;
+    citation_import_label: string;
+    citation_import_help: string;
+    citation_import_done: string;
+    citation_import_empty: string;
+    citation_import_failed: string;
+    citation_import_list_title: string;
+    citation_import_clear: string;
+    citation_export_all_label: string;
+    citation_export_all_done: string;
+    university_preset_label: string;
+    university_preset_placeholder: string;
+    university_preset_applied: string;
 }
 
 export const translations: Record<'en' | 'tr', TranslationKeys> = {
@@ -83,7 +95,7 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         download_pdf: "Download PDF",
         generating: "Generating...",
         saved_templates: "Saved Templates",
-        citation_helper_title: "Quick Citation Generator (APA 7)",
+        citation_helper_title: "Quick Citation Generator",
         citation_placeholder: "Enter DOI or ISBN...",
         search: "Search",
         create: "Create",
@@ -148,7 +160,19 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         export_bibtex: "BibTeX",
         export_ris: "RIS",
         citation_exported: "'{format}' file downloaded.",
-        copy_citation: "Copy citation"
+        copy_citation: "Copy citation",
+        citation_import_label: "Import .bib / .ris",
+        citation_import_help: "Load a .bib or .ris file exported from Zotero, Mendeley or JabRef.",
+        citation_import_done: "{count} records imported.",
+        citation_import_empty: "No records found in this file.",
+        citation_import_failed: "This file could not be read as BibTeX or RIS.",
+        citation_import_list_title: "Imported records",
+        citation_import_clear: "Clear",
+        citation_export_all_label: "Export all",
+        citation_export_all_done: "'{count}' records downloaded.",
+        university_preset_label: "University preset",
+        university_preset_placeholder: "Select a university...",
+        university_preset_applied: "University preset applied."
     },
     tr: {
         title: "Akademik Yardımcı: Ödev Kapağı & Kaynakça Oluşturucu",
@@ -158,7 +182,7 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         download_pdf: "PDF İndir",
         generating: "Oluşturuluyor...",
         saved_templates: "Kayıtlı Şablonlar",
-        citation_helper_title: "Hızlı Kaynakça Oluşturucu (APA 7)",
+        citation_helper_title: "Hızlı Kaynakça Oluşturucu",
         citation_placeholder: "DOI veya ISBN girin...",
         search: "Ara",
         create: "Oluştur",
@@ -223,6 +247,18 @@ export const translations: Record<'en' | 'tr', TranslationKeys> = {
         export_bibtex: "BibTeX",
         export_ris: "RIS",
         citation_exported: "'{format}' dosyası indirildi.",
-        copy_citation: "Kaynakçayı kopyala"
+        copy_citation: "Kaynakçayı kopyala",
+        citation_import_label: ".bib / .ris İçe Aktar",
+        citation_import_help: "Zotero, Mendeley veya JabRef'ten dışa aktardığınız .bib / .ris dosyasını yükleyin.",
+        citation_import_done: "{count} kayıt içe aktarıldı.",
+        citation_import_empty: "Bu dosyada kayıt bulunamadı.",
+        citation_import_failed: "Dosya BibTeX veya RIS olarak okunamadı.",
+        citation_import_list_title: "İçe Aktarılan Kayıtlar",
+        citation_import_clear: "Temizle",
+        citation_export_all_label: "Tümünü Dışa Aktar",
+        citation_export_all_done: "'{count}' kayıt indirildi.",
+        university_preset_label: "Üniversite Şablonu",
+        university_preset_placeholder: "Üniversite seçin...",
+        university_preset_applied: "Üniversite şablonu uygulandı."
     }
 };

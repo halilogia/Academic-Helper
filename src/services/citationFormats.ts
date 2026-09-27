@@ -56,6 +56,25 @@ const mlaAuthors = (authors: CitationAuthor[]): string => {
   return `${authors[0].family}, ${authors[0].given ?? ""}, et al`.trim();
 };
 
+/**
+ * IEEE: initials precede the family name and are written without spaces
+ * ("A. Yilmaz"); hyphenated given names keep the hyphen ("J.-P. Dupont").
+ * More than two authors collapse to "et al.".
+ */
+const ieeeAuthors = (authors: CitationAuthor[]): string => {
+  if (authors.length === 0) return "";
+  const initials = (a: CitationAuthor) =>
+    (a.given || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((token) => token.split("-").map((part) => `${part.charAt(0).toUpperCase()}.`).join("-"))
+      .join(" ");
+  const one = (a: CitationAuthor) => (initials(a) ? `${initials(a)} ${a.family}` : a.family);
+  if (authors.length === 1) return one(authors[0]);
+  if (authors.length === 2) return `${one(authors[0])} and ${one(authors[1])}`;
+  return `${one(authors[0])} et al.`;
+};
+
 /** DOI link preferred, otherwise the record URL. */
 const doiOrUrl = (r: CitationRecord) => (r.doi ? `https://doi.org/${r.doi}` : r.url || "");
 
@@ -74,6 +93,36 @@ const formatArticle = (r: CitationRecord, style: CitationStyle, lang: Language):
         `*${ensureDot(r.title)}*`,
         r.container ? `*${r.container}*` : "",
         `${vol}${no}${date}${pages}.`,
+        link,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
+  if (style === "ieee") {
+    // IEEE orders the tail as vol. / no. / pp. / year, with the journal in italics.
+    const details = [
+      r.volume ? `vol. ${r.volume}` : "",
+      r.issue ? `no. ${r.issue}` : "",
+      r.pages ? `pp. ${pp(r.pages)}` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const hasDetails = Boolean(details || r.year);
+    const tail = r.year
+      ? `${details ? `${details}, ` : ""}${r.year}.`
+      : details
+        ? `${details}.`
+        : r.container
+          ? ensureDot(r.container)
+          : "";
+    return tidy(
+      [
+        `${ieeeAuthors(r.authors)},`,
+        `“${r.title},”`,
+        r.container ? (hasDetails ? `*${r.container}*,` : `*${ensureDot(r.container)}*`) : "",
+        tail,
         link,
       ]
         .filter(Boolean)
@@ -136,6 +185,21 @@ const formatBook = (r: CitationRecord, style: CitationStyle, lang: Language): st
     );
   }
 
+  if (style === "ieee") {
+    return tidy(
+      [
+        `${ieeeAuthors(r.authors)},`,
+        `*${ensureDot(r.title)}*`,
+        r.publisher ? `${r.publisher},` : "",
+        `${year}.`,
+        isbn,
+        doiOrUrl(r),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+
   if (style === "chicago17") {
     return tidy(
       [
@@ -163,13 +227,27 @@ const formatBook = (r: CitationRecord, style: CitationStyle, lang: Language): st
   );
 };
 
-export const formatCitation = (r: CitationRecord, style: CitationStyle, lang: Language): string =>
-  r.kind === "book" ? formatBook(r, style, lang) : formatArticle(r, style, lang);
+/**
+ * Renders a record in the requested style.
+ *
+ * `index` is only meaningful for IEEE, which is a numbered reference style:
+ * when a list position is supplied the output is prefixed with `[n]`.
+ */
+export const formatCitation = (
+  r: CitationRecord,
+  style: CitationStyle,
+  lang: Language,
+  index?: number,
+): string => {
+  const body = r.kind === "book" ? formatBook(r, style, lang) : formatArticle(r, style, lang);
+  return style === "ieee" && typeof index === "number" ? `[${index}] ${body}` : body;
+};
 
 export const CITATION_STYLES: { id: CitationStyle; label: string }[] = [
   { id: "apa7", label: "APA 7" },
   { id: "mla9", label: "MLA 9" },
   { id: "chicago17", label: "Chicago 17" },
+  { id: "ieee", label: "IEEE" },
 ];
 
 // --- Export -----------------------------------------------------------------
@@ -220,7 +298,11 @@ export const toRis = (r: CitationRecord): string => {
     if (r.container) lines.push(`JO  - ${r.container}`);
     if (r.volume) lines.push(`VL  - ${r.volume}`);
     if (r.issue) lines.push(`IS  - ${r.issue}`);
-    if (r.pages) lines.push(`SP  - ${r.pages.split("-")[0]}`);
+    if (r.pages) {
+      const [start, end] = r.pages.split("-");
+      lines.push(`SP  - ${start.trim()}`);
+      if (end) lines.push(`EP  - ${end.trim()}`);
+    }
   }
   if (r.year) lines.push(`PY  - ${r.year}`);
   if (r.isbn) lines.push(`SN  - ${r.isbn}`);
@@ -236,8 +318,14 @@ export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 export const serializeExport = (r: CitationRecord, format: ExportFormat): string =>
   format === "ris" ? toRis(r) : toBibTeX(r);
 
+/** Every record in one file, entries separated by a blank line. */
+export const serializeAll = (records: CitationRecord[], format: ExportFormat): string =>
+  records.map((r) => serializeExport(r, format)).join("\n");
+
 export const exportFileName = (r: CitationRecord, format: ExportFormat): string =>
   `${bibtexKey(r)}.${format}`;
+
+export const bulkExportFileName = (format: ExportFormat): string => `bibliography.${format}`;
 
 /** `*italic*` markup -> safe HTML for preview rendering. */
 export const citationToHtml = (citation: string): string =>
