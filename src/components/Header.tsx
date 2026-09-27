@@ -56,9 +56,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Icons.Save size={20} />
                     <span className="font-bold">{t('save')}</span>
                 </button>
-                <button 
+                <button
                     onClick={handleDownloadPdf}
                     disabled={isDownloading}
+                    data-testid="download-pdf"
                     className="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg flex items-center justify-center gap-2 transition-colors shadow-md active:scale-95 w-full sm:w-auto cursor-pointer disabled:bg-gray-400 disabled:cursor-not-allowed"
                     title={t('download_pdf')}
                 >

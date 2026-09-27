@@ -8,6 +8,13 @@ node_modules/
 dist/
 build/
 
+# Test artefacts
+coverage/
+playwright-report/
+blob-report/
+test-results/
+*.log
+
 # Environment files
 .env
 .env.local
