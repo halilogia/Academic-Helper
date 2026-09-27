@@ -5,6 +5,9 @@ export const TEMPLATES_KEY = 'academicHelperTemplates';
 export const LANG_KEY = 'academicHelperLang';
 export const THEME_KEY = 'theme';
 
+/** Id of the element handed to html2pdf; see `getPdfOptions`. */
+export const PRINT_STACK_ID = 'print-stack';
+
 export const DEFAULT_LOGO = "https://upload.wikimedia.org/wikipedia/tr/e/e0/Bilecik_%C5%9Eeyh_Edebali_%C3%9Cniversitesi_logosu.jpg";
 
 export const getInitialData = (lang: Language = 'en'): FormData => ({
@@ -21,6 +24,14 @@ export const getInitialData = (lang: Language = 'en'): FormData => ({
     year: new Date().getFullYear().toString()
 });
 
+/**
+ * Options for the html2pdf.js export.
+ *
+ * html2pdf slices the rasterised image every 1122px (one `.ah-page`). Anything
+ * that adds height between the pages — the preview's flex `gap`, for
+ * instance — pushes the content off its slice and produces an extra blank
+ * sheet, so the gap is collapsed in html2canvas' clone.
+ */
 export const getPdfOptions = (fileName: string) => ({
     margin: 0, 
     filename: `${fileName}.pdf`,
@@ -31,7 +42,14 @@ export const getPdfOptions = (fileName: string) => ({
         allowTaint: true,
         logging: false,
         scrollX: 0,
-        scrollY: 0
+        scrollY: 0,
+        onclone: (doc: Document) => {
+            const stack = doc.getElementById(PRINT_STACK_ID);
+            if (stack instanceof HTMLElement) {
+                stack.style.gap = '0px';
+                stack.style.rowGap = '0px';
+            }
+        }
     },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' as const }
 });

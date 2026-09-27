@@ -118,6 +118,7 @@ export function useCitation({ lang, t, showStatus }: UseCitationOptions) {
         citationStyle,
         setCitationStyle,
         importedRecords,
+        setImportedRecords,
         isCitationLoading,
         formattedCitation,
         renderImportedCitation,

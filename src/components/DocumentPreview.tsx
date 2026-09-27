@@ -1,6 +1,7 @@
-import React from 'react';
-import { FormData } from '../types';
+﻿import React from 'react';
+import { AbstractPage, FormData, TocPage } from '../types';
 import { TranslationKeys } from '../i18n';
+import { PRINT_STACK_ID } from '../constants';
 
 interface DocumentPreviewProps {
     formData: FormData;
@@ -8,8 +9,20 @@ interface DocumentPreviewProps {
     imgError: boolean;
     setImgError: (value: boolean) => void;
     printAreaRef: React.RefObject<HTMLDivElement | null>;
+    printStackRef: React.RefObject<HTMLDivElement | null>;
+    abstractPage: AbstractPage;
+    tocPage: TocPage;
     t: (key: keyof TranslationKeys) => string;
 }
+
+/**
+ * The stack is handed to html2pdf as-is, and html2pdf measures its height to
+ * work out how many sheets to emit: 1122px per `.ah-page`, so the pages must be
+ * flush. The sheets are therefore separated with `outline`, which paints a
+ * divider without adding a single pixel of layout height.
+ */
+const sheetClass =
+    'w-full shadow-2xl outline outline-1 -outline-offset-1 outline-gray-300 dark:outline-gray-700 print:shadow-none print:outline-offset-0';
 
 export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     formData,
@@ -17,16 +30,20 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     imgError,
     setImgError,
     printAreaRef,
+    printStackRef,
+    abstractPage,
+    tocPage,
     t
 }) => {
     return (
-        <div className="flex justify-center print:block print:w-full">
-            <div className="shadow-2xl print:shadow-none">
-                <div 
-                    id="print-area"
-                    ref={printAreaRef}
-                    className="bg-white overflow-hidden relative flex flex-col items-center py-[3cm] px-[2.5cm] text-black print:w-full"
-                >
+        <div
+            ref={printStackRef}
+            id={PRINT_STACK_ID}
+            data-testid="print-stack"
+            className="flex flex-col items-center"
+        >
+            <div className={sheetClass}>
+                <div id="print-area" ref={printAreaRef} className="ah-page" data-testid="print-page-cover">
                     <div className="mb-6 flex justify-center items-center h-32 w-full overflow-hidden shrink-0 break-words">
                         {!logoUrl ? (
                             <div className="h-24 w-24 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-xs text-center p-2 select-none print-hidden" data-html2canvas-ignore="true">
@@ -38,17 +55,17 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                                 <span className="text-[10px] text-gray-500 mt-1">{t('please_reupload')}</span>
                             </div>
                         ) : (
-                            <img 
+                            <img
                                 key={logoUrl}
-                                src={logoUrl} 
-                                alt={t('university_logo')} 
+                                src={logoUrl}
+                                alt={t('university_logo')}
                                 className="h-28 w-auto object-contain"
                                 crossOrigin="anonymous"
                                 onError={() => setImgError(true)}
                             />
                         )}
                     </div>
-            
+
                     <div className="flex-1 min-h-0 w-full text-center mb-[1cm] shrink-0 break-words">
                         <div className="text-[16pt] font-bold leading-tight">
                             {formData.headerLine1}
@@ -83,7 +100,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                             <div>{formData.advisorName}</div>
                         </div>
                     </div>
-            
+
                     <div className="text-center mt-auto w-full shrink-0 pb-4">
                         <div className="text-[12pt]">
                             {formData.city}
@@ -94,6 +111,46 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                     </div>
                 </div>
             </div>
+
+            {abstractPage.enabled && (
+                <div className={sheetClass}>
+                    <section className="ah-page" data-testid="print-page-abstract">
+                        <h2 className="text-[16pt] font-bold text-center mb-[1.2cm] shrink-0">
+                            {abstractPage.title}
+                        </h2>
+                        <div className="w-full flex-1 min-h-0 text-[12pt] leading-relaxed text-justify whitespace-pre-wrap break-words overflow-hidden">
+                            {abstractPage.body}
+                        </div>
+                        {abstractPage.keywords.trim() && (
+                            <p className="w-full text-[12pt] mt-[0.8cm] shrink-0">
+                                <span className="font-bold italic">{t('keywords')}:</span>{' '}
+                                {abstractPage.keywords}
+                            </p>
+                        )}
+                    </section>
+                </div>
+            )}
+
+            {tocPage.enabled && (
+                <div className={sheetClass}>
+                    <section className="ah-page" data-testid="print-page-toc">
+                        <h2 className="text-[16pt] font-bold text-center mb-[1.2cm] shrink-0">
+                            {tocPage.title}
+                        </h2>
+                        <ol className="w-full flex-1 min-h-0 text-[12pt] overflow-hidden">
+                            {tocPage.items.map((item) => (
+                                <li
+                                    key={item.id}
+                                    className="flex items-baseline gap-2 mb-[0.5cm] break-words"
+                                >
+                                    <span className="flex-1">{item.title}</span>
+                                    <span className="w-8 text-right shrink-0">{item.page}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                </div>
+            )}
         </div>
     );
 };

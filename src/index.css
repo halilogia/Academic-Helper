@@ -56,34 +56,51 @@
 }
 
 /*
- * The cover is rasterised by html2canvas, which only understands a narrow
- * subset of CSS. Keep #print-area on literal sRGB values and Times New Roman
- * so the generated A4 page matches the on-screen preview pixel for pixel.
+ * Every printed page — the cover, the optional abstract and table of contents —
+ * shares one class. The A4 geometry lives here rather than in Tailwind classes
+ * because it is the one thing html2pdf.js is sensitive to.
  */
-#print-area,
-#print-area * {
-    color: #000000;
-    background-color: transparent;
-    border-color: #000000;
-}
-
-#print-area {
+.ah-page {
     /*
      * A4 is 210mm x 297mm, but the height is deliberately 1122px instead of
      * 297mm. html2pdf.js floors the page box to whole CSS pixels
      * (Math.floor(297 * 96 / 25.4) = 1122) while the element keeps its
      * fractional height (1122.52px); that half-pixel overshoot makes html2pdf
      * slice off a second, blank page. 1122px is 0.14mm short of A4, which is
-     * invisible on paper and keeps the export on exactly one sheet.
+     * invisible on paper and keeps the export on exactly one page per section.
      */
     width: 210mm;
     height: 1122px;
-    /* Times New Roman explicitly for the A4 page */
+    padding: 3cm 2.5cm;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    color: #000000;
+    border: none;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     font-family: 'Times New Roman', Times, serif;
+}
+
+.ah-page img {
     background-color: #ffffff;
 }
 
-#print-area img {
+/*
+ * Pin every page to plain sRGB: html2canvas only understands a narrow subset
+ * of CSS and aborts on Tailwind's oklch() palette. `src/__tests__/palette.test.ts`
+ * keeps the palette in `index.css` in sync with the classes used in `src/`.
+ */
+.ah-page,
+.ah-page * {
+    color: #000000;
+    background-color: transparent;
+    border-color: #000000;
+}
+
+.ah-page {
     background-color: #ffffff;
 }
 

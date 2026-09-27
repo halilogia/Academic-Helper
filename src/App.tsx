@@ -1,11 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 
-import html2pdf from 'html2pdf.js';
 import { translations, TranslationKeys } from './i18n';
 import './index.css';
 
 // Types & Constants
-import { Language, Template } from './types';
+import { Language, Template, WorkspaceSnapshot } from './types';
 import { citationToPlainText } from './services/citationFormats';
 import {
     TEMPLATES_KEY,
@@ -13,13 +12,15 @@ import {
     THEME_KEY,
     DEFAULT_LOGO,
     getInitialData,
-    getPdfOptions
 } from './constants';
 import { findUniversityPreset } from './constants/universityPresets';
 
 // Hooks & Services
 import { useFormState } from './hooks/useFormState';
 import { useCitation } from './hooks/useCitation';
+import { useDocumentPages } from './hooks/useDocumentPages';
+import { usePdfExport } from './hooks/usePdfExport';
+import { useTransfer } from './hooks/useTransfer';
 
 // Components
 import { Header } from './components/Header';
@@ -29,6 +30,8 @@ import { CitationHelper } from './components/CitationHelper';
 import { DocumentEditor } from './components/DocumentEditor';
 import { DocumentPreview } from './components/DocumentPreview';
 import { ResetModal } from './components/ResetModal';
+import { ExtraPages } from './components/ExtraPages';
+import { ExportPanel } from './components/ExportPanel';
 
 export default function App() {
     // --- State Management ---
@@ -36,17 +39,16 @@ export default function App() {
     const [logoUrl, setLogoUrl] = useState(DEFAULT_LOGO);
     const [imgError, setImgError] = useState(false);
     const [statusMsg, setStatusMsg] = useState("");
-    const [isDownloading, setIsDownloading] = useState(false);
     const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || 'light');
     const [templates, setTemplates] = useState<Template[]>(() => {
         const saved = localStorage.getItem(TEMPLATES_KEY);
         return saved ? JSON.parse(saved) : [];
     });
-    
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const printAreaRef = useRef<HTMLDivElement>(null);
+    const printStackRef = useRef<HTMLDivElement>(null);
 
     // Form State Hook
     const { formData, updateField, resetForm, loadFormState } = useFormState(getInitialData(lang));
@@ -80,6 +82,11 @@ export default function App() {
     }, [templates]);
 
     // --- Actions ---
+    const showStatus = useCallback((msg: string) => {
+        setStatusMsg(msg);
+        setTimeout(() => setStatusMsg(""), 4000);
+    }, []);
+
     const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
 
     const toggleLang = () => {
@@ -87,30 +94,6 @@ export default function App() {
         setLang(newLang);
         localStorage.setItem(LANG_KEY, newLang);
     };
-
-    const showStatus = (msg: string) => {
-        setStatusMsg(msg);
-        setTimeout(() => setStatusMsg(""), 4000);
-    };
-
-    // Citation Hook (current record, style, imported library, exports)
-    const {
-        citationInput,
-        setCitationInput,
-        citationRecord,
-        citationStyle,
-        setCitationStyle,
-        importedRecords,
-        isCitationLoading,
-        formattedCitation,
-        renderImportedCitation,
-        handleFetchCitation,
-        handleImportCitationFile,
-        handleSelectImported,
-        handleExportCitation,
-        handleExportAllCitations,
-        resetCitations,
-    } = useCitation({ lang, t, showStatus });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         updateField(e.target.name, e.target.value);
@@ -144,12 +127,87 @@ export default function App() {
         setImgError(false);
     };
 
+    // Document Pages Hook (abstract + table of contents)
+    const {
+        abstractPage,
+        tocPage,
+        onToggleAbstract,
+        onChangeAbstract,
+        onToggleToc,
+        onChangeToc,
+        onAddTocItem,
+        onChangeTocItem,
+        onRemoveTocItem,
+        applyPages,
+        resetPages,
+    } = useDocumentPages({
+        defaultAbstractTitle: t('default_abstract_title'),
+        defaultTocTitle: t('default_toc_title'),
+    });
+
+    // Citation Hook (current record, style, imported library, exports)
+    const {
+        citationInput,
+        setCitationInput,
+        citationRecord,
+        citationStyle,
+        setCitationStyle,
+        importedRecords,
+        isCitationLoading,
+        formattedCitation,
+        renderImportedCitation,
+        handleFetchCitation,
+        handleImportCitationFile,
+        handleSelectImported,
+        handleExportCitation,
+        handleExportAllCitations,
+        setImportedRecords,
+        resetCitations,
+    } = useCitation({ lang, t, showStatus });
+
+    // PDF Hook
+    const { isDownloading, handleDownloadPdf } = usePdfExport({ stackRef: printStackRef, form: formData, lang, t, showStatus });
+
+    // Transfer Hook (LaTeX + workspace sync)
+    const applyWorkspace = useCallback((snapshot: WorkspaceSnapshot) => {
+        if (snapshot.form) loadFormState({ ...getInitialData(lang), ...snapshot.form });
+        if (snapshot.templates) setTemplates(snapshot.templates);
+        if (snapshot.citations) setImportedRecords(snapshot.citations);
+        applyPages({ abstractPage: snapshot.abstractPage, tocPage: snapshot.tocPage });
+        if (snapshot.lang && snapshot.lang !== lang) {
+            setLang(snapshot.lang);
+            localStorage.setItem(LANG_KEY, snapshot.lang);
+        }
+        if (snapshot.theme) setTheme(snapshot.theme);
+    }, [lang, loadFormState, applyPages, setImportedRecords]);
+
+    const transfer = useTransfer({
+        form: formData,
+        templates,
+        lang,
+        theme,
+        abstractPage,
+        tocPage,
+        records: importedRecords,
+        style: citationStyle,
+        t,
+        showStatus,
+        applyWorkspace,
+    });
+
+    // Pick up a snapshot that arrived through a share link.
+    useEffect(() => {
+        if (window.location.hash) transfer.readShareLink();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const triggerReset = () => {
         resetForm(getInitialData(lang));
         setLogoUrl(DEFAULT_LOGO);
         if (fileInputRef.current) fileInputRef.current.value = "";
         setImgError(false);
         resetCitations();
+        resetPages();
         setIsConfirmModalOpen(false);
     };
 
@@ -194,43 +252,11 @@ export default function App() {
         });
     };
 
-    const handleDownloadPdf = () => {
-        if (!formData.subject || (!formData.studentName || formData.studentName === t('default_student_name')) || (!formData.studentNumber || formData.studentNumber === t('default_student_number'))) {
-            window.alert(t('pdf_validation_error'));
-            return;
-        }
-
-        const element = printAreaRef.current;
-        if (!element) return;
-        
-        const fileName = formData.subject
-            .replace(/[^a-z0-9_-\s]/gi, '')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .replace(/\s/g, '_') || (lang === 'tr' ? 'Odev_Kapagi' : 'Assignment_Cover');
-
-        const opt = getPdfOptions(fileName);
-        
-        setIsDownloading(true);
-        setStatusMsg(t('pdf_generating_wait'));
-        
-        html2pdf().set(opt).from(element).save()
-            .then(() => {
-                setStatusMsg(t('pdf_success'));
-                setTimeout(() => setStatusMsg(""), 4000);
-            })
-            .catch((err: unknown) => { 
-                console.error("PDF Indirme Hatasi:", err); 
-                showStatus(t('general_error')); 
-            })
-            .finally(() => setIsDownloading(false));
-    };
-
     return (
         <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 font-sans print:bg-white print:p-0">
             <div className="max-w-6xl mx-auto mb-6 print-hidden">
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-700">
-                    <Header 
+                    <Header
                         lang={lang}
                         theme={theme}
                         isDownloading={isDownloading}
@@ -244,14 +270,14 @@ export default function App() {
 
                     <StatusMessage message={statusMsg} />
 
-                    <TemplateManager 
+                    <TemplateManager
                         templates={templates}
                         handleLoadTemplate={handleLoadTemplate}
                         handleDeleteTemplate={handleDeleteTemplate}
                         t={t}
                     />
 
-                    <CitationHelper 
+                    <CitationHelper
                         citationInput={citationInput}
                         setCitationInput={setCitationInput}
                         formattedCitation={formattedCitation}
@@ -271,7 +297,18 @@ export default function App() {
                         t={t}
                     />
 
-                    <DocumentEditor 
+                    <ExportPanel
+                        onCopyLatex={transfer.copyLatex}
+                        onDownloadLatex={transfer.downloadLatex}
+                        onDownloadWorkspace={transfer.downloadWorkspace}
+                        onImportWorkspace={transfer.importWorkspace}
+                        onCopyShareLink={transfer.copyShareLink}
+                        onApplyShareLink={transfer.applyShareLink}
+                        canApplyShareLink={transfer.canApplyShareLink}
+                        t={t}
+                    />
+
+                    <DocumentEditor
                         formData={formData}
                         handleChange={handleChange}
                         logoUrl={logoUrl}
@@ -281,19 +318,35 @@ export default function App() {
                         handleApplyPreset={handleApplyUniversityPreset}
                         t={t}
                     />
+
+                    <ExtraPages
+                        abstractPage={abstractPage}
+                        tocPage={tocPage}
+                        onToggleAbstract={onToggleAbstract}
+                        onChangeAbstract={onChangeAbstract}
+                        onToggleToc={onToggleToc}
+                        onChangeToc={onChangeToc}
+                        onAddTocItem={onAddTocItem}
+                        onChangeTocItem={onChangeTocItem}
+                        onRemoveTocItem={onRemoveTocItem}
+                        t={t}
+                    />
                 </div>
             </div>
 
-            <DocumentPreview 
+            <DocumentPreview
                 formData={formData}
                 logoUrl={logoUrl}
                 imgError={imgError}
                 setImgError={setImgError}
                 printAreaRef={printAreaRef}
+                printStackRef={printStackRef}
+                abstractPage={abstractPage}
+                tocPage={tocPage}
                 t={t}
             />
 
-            <ResetModal 
+            <ResetModal
                 isOpen={isConfirmModalOpen}
                 onClose={() => setIsConfirmModalOpen(false)}
                 onReset={triggerReset}
