@@ -28,7 +28,7 @@
   - Cover form field values are **not** persisted.
 - **Metadata APIs**: DOI input is routed to CrossRef, ISBN-10/13 to OpenLibrary; anything else is rejected as an invalid format.
 - **Bibliography import**: `importService.ts` reads `.bib` and `.ris` (dispatch on extension, falling back to content sniffing), cleans LaTeX accents/escapes, normalises `45--67` page ranges to `45-67`, and ignores unknown entry types. Bulk export writes `bibliography.bib` / `bibliography.ris`.
-- **IEEE is a numbered style**: `formatCitation(record, style, lang, index?)` prefixes `[n]` only for IEEE and only when a list position is passed, which is how the imported bibliography list renders.
+- **IEEE is a numbered style**: `formatCitation(record, style, lang, index?)` prefixes `[n]` for the styles listed in `NUMBERED_STYLES` (IEEE and GB/T 7714) and only when a list position is passed, which is how the imported bibliography list renders. Adding a new numbered style means adding it there, not editing the formatter.
 - **Sync has no server.** `syncService.ts` serialises a `Workspace` to JSON, or to a `#w=<base64url>` URL fragment. Embedded logo data URLs are stripped from links (with the count reported) to keep the URL short; the fragment is consumed on load so a reload does not re-apply it.
 
 ## 🧪 Testing

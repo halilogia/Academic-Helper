@@ -1,6 +1,6 @@
-# Academic Helper: Assignment Cover & Bibliography Generator
+﻿# Academic Helper: Assignment Cover & Bibliography Generator
 
-Academic Helper, akademik standartlara (16-14-12 punto hiyerarşisi, Times New Roman fontu vb.) tam uyumlu ödev kapakları ve APA 7, MLA 9 ve Chicago 17 formatında kaynakçalar oluşturmanıza olanak tanıyan pratik bir web araç setidir.
+Academic Helper, akademik standartlara (16-14-12 punto hiyerarşisi, Times New Roman fontu vb.) tam uyumlu ödev kapakları ve APA 7, MLA 9, Chicago 17, IEEE, Harvard, Turabian ve GB/T 7714 formatında kaynakçalar oluşturmanıza olanak tanıyan pratik bir web araç setidir.
 
 Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** mimarisine taşınmış, çok dilli destek ve gelişmiş özelliklerle güncellenmiştir.
 
@@ -9,7 +9,7 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Canlı Önizleme:** Sol panelden (mobilde üst panel) bilgileri girdiğiniz anda, sağ tarafta A4 kağıdı üzerindeki görünümü anlık olarak görebilirsiniz.
 - **PDF Olarak İndir:** Hazırladığınız kapağı tek butonla, kayma veya bozulma olmadan PDF formatında indirebilirsiniz.
 - **Akademik Format:** Başlıklar 16 punto, Ödev Konusu 14 punto, Öğrenci/Danışman bilgileri 12 punto olacak şekilde evrensel akademik yazım kılavuzlarına göre ayarlanmıştır.
-- **Hızlı Kaynakça Oluşturucu (APA 7 / MLA 9 / Chicago 17 / IEEE):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde seçtiğiniz akademik stilde oluşturabilirsiniz. IEEE seçildiğinde kaynaklar `[1]`, `[2]` … şeklinde numaralandırılır.
+- **Hızlı Kaynakça Oluşturucu (APA 7 / MLA 9 / Chicago 17 / IEEE / Harvard / Turabian / GB-T 7714):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde seçtiğiniz akademik stilde oluşturabilirsiniz. IEEE ve GB/T 7714 numaralı listelerdir: kaynaklar `[1]`, `[2]` … şeklinde numaralandırılır.
 - **Kaynakça İçe/Dışa Aktarma:** Zotero, Mendeley veya JabRef'ten aldığınız `.bib` / `.ris` dosyasını yükleyip tüm kayıtları seçtiğiniz stilde listeleyebilir, tek kaydı kopyalamak için seçebilir ve tüm kütüphaneyi tek dosya olarak `.bib` / `.ris` olarak indirebilirsiniz.
 - **Üniversite Şablonları:** ODTÜ, Hacettepe, Gazi, İTÜ, Boğaziçi, Marmara, İstanbul ve Ege için hazır üniversite adı ve şehir şablonları.
 - **Çoklu Sayfa Desteği:** Kapak sayfasına ek olarak isteğe bağlı **Özet** ve **İçindekiler** sayfaları ekleyin; PDF her sayfa için ayrı bir A4 yaprağına yerleşir.

@@ -1,7 +1,7 @@
 # 🏛️ Architecture & System Design - Academic Helper
 
 ## 📌 1. Project Overview
-Academic Helper is a client-side React 19 web application for generating standard-compliant academic cover pages and bibliographies (APA 7, MLA 9, Chicago 17, IEEE) with BibTeX/RIS import and export, LaTeX output and a multi-page print pipeline.
+Academic Helper is a client-side React 19 web application for generating standard-compliant academic cover pages and bibliographies (APA 7, MLA 9, Chicago 17, IEEE, Harvard, Turabian, GB/T 7714) with BibTeX/RIS import and export, LaTeX output and a multi-page print pipeline.
 
 ## 🛠️ 2. Technology Stack
 - **Framework**: React 19 with TypeScript (`tsc --noEmit` in CI via `npm run typecheck`)
@@ -32,7 +32,9 @@ flowchart TD
     App --> PagesHook["useDocumentPages.ts (abstract, toc)"]
     App --> PdfHook["usePdfExport.ts (validation, filename, html2pdf)"]
     App --> TransferHook["useTransfer.ts (LaTeX, JSON, share link)"]
-    CiteHook --> Formats["citationFormats.ts (APA/MLA/Chicago/IEEE + BibTeX/RIS)"]
+    CiteHook --> Formats["citationFormats.ts (style registry, citeKey, BibTeX/RIS)"]
+    CiteHook --> Entries["citationEntries.ts (per-style renderers)"]
+    CiteHook --> Authors["citationAuthors.ts (per-style author rules)"]
     CiteHook --> Service["citationService.ts (DOI/ISBN lookup)"]
     CiteHook --> ImportSvc["importService.ts (BibTeX/RIS parsers)"]
     Service --> CrossRef["CrossRef API / OpenLibrary API"]
@@ -75,11 +77,13 @@ src/
 │   └── useTransfer.ts            # LaTeX source, bibliography mode, workspace snapshot, share link
 ├── services/
 │   ├── citationService.ts        # DOI → CrossRef, ISBN → OpenLibrary
-│   ├── citationFormats.ts        # APA 7 / MLA 9 / Chicago 17 / IEEE, citeKey, toBibTeX, toRis
+│   ├── citationFormats.ts        # Style registry, numbered styles, citeKey, toBibTeX/toRis
+│   ├── citationEntries.ts        # Per-style article/book renderers
+│   ├── citationAuthors.ts        # Per-style author-name rules and text helpers
 │   ├── importService.ts          # BibTeX / RIS readers, LaTeX cleanup, CSL/BibLaTeX fields
 │   ├── latexExport.ts            # Cover / abstract / TOC / bibliography → compilable .tex
 │   ├── syncService.ts            # Workspace snapshot, JSON + base64url share link
-│   └── __tests__/                # Vitest unit tests for the five services
+│   └── __tests__/                # Vitest unit tests for the six services
 ├── constants/
 │   ├── index.ts                  # Storage keys, initial data, getPdfOptions()
 │   └── universityPresets.ts      # Ready-made university name + city presets

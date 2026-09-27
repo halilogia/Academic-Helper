@@ -24,7 +24,11 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - `data-testid` hooks (`logo-input`, `citation-import-input`, `university-preset`) so e2e tests never rely on element type or UI language.
 
 ### Added
-- **LaTeX citation keys:** `citeKey` is now shared by the BibTeX export and the LaTeX export, so a `\cite{ylmaz2021study}` resolves to the same entry. Write a key in the running text as `[@key]`, `@key` or `[key]` and the exporter turns it into `\cite{key}`; anything that is not a known key (a bracketed aside, an email address) is left alone. The panel lists the keys of the current library.
+- **Three more citation styles — Harvard, Turabian and GB/T 7714.** Harvard and Turabian are author-date styles; GB/T 7714 is a numbered reference list, so it renders `[n]` exactly like IEEE and is registered in `NUMBERED_STYLES`. GB/T 7714 output upper-cases the surname, drops the dots from the initials, appends the `[J]` / `[M]` document-type marker and uses a plain hyphen in page ranges.
+- `BIBLIOGRAPHY_STYLES` maps each citation style to the `natbib` / `biblatex` style used by the LaTeX export (`iee` for IEEE, `unsrt` for the other numbered style, `plainnat` for the author-date ones) instead of the previous IEEE-or-plainnat guess.
+- `citationFormats.ts` split into `citationAuthors.ts` (the per-style author-name rules) and `citationEntries.ts` (the per-style renderers), keeping every file under the 300-line lint ceiling; `citationFormats.ts` stays the public entry point.
+- Style-specific expectations moved to `src/services/__tests__/citationStyles.test.ts`, and the numbered-style contract (`NUMBERED_STYLES`, `[n]` only when a list position is given) is now pinned by its own tests.
+- LaTeX citation keys: `citeKey` is now shared by the BibTeX export and the LaTeX export, so a `\cite{ylmaz2021study}` resolves to the same entry. Write a key in the running text as `[@key]`, `@key` or `[key]` and the exporter turns it into `\cite{key}`; anything that is not a known key (a bracketed aside, an email address) is left alone. The panel lists the keys of the current library.
 - **Bibliography as a companion `.bib` file:** the LaTeX panel can emit `\bibliographystyle` + `\bibliography{references}` instead of an inline `thebibliography`, and download `references.bib` alongside. The style follows the citation style (`iee` for IEEE, `plainnat` otherwise) and `natbib` is only loaded when there is something to cite.
 - **CSL / BibLaTeX fields are preserved:** `date`, `eventdate`, `urldate`, `langid` and `shorttitle` survive an import and are written back out, with the short title prefixed to the full title the way biblatex expects. The RIS equivalents (`LA`, `Y2`, `DA`) are read as well. Duplicate citation keys are de-duplicated instead of producing invalid BibTeX.
 - Multi-page documents: optional abstract and table-of-contents sheets are printed after the cover, each on its own A4 page, and the live preview shows the whole stack.
@@ -48,7 +52,7 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 - LaTeX `\&`-style escapes in a BibTeX title are no longer flagged as a useless escape by the linter.
 
 ### Notes
-`[Unreleased]` closes v1.1.0 and v1.2.0 in full, plus the LaTeX citation keys and the CSL / BibLaTeX field support. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
+`[Unreleased]` closes v1.1.0 and v1.2.0 in full, plus the LaTeX citation keys, the CSL / BibLaTeX field support and the Harvard / Turabian / GB-T 7714 styles. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
 
 ## [1.0.0] - 2026-08-25
 ### Added
@@ -78,7 +82,6 @@ Durum: `main` — 1.0.0 yayınlandı, v1.1.0 ve v1.2.0 kapandı, aşağıdaki ma
 ### 🔧 Yeni Adaylar
 
 - [ ] **Kaynakça listesi düzenleme:** İçe aktarılan kayıtlar üzerinde arama, sıralama ve tek kaydı silme; toplu dışa aktarımda yalnızca seçili kayıtlar.
-- [ ] **Daha fazla stil:** Harvard, Turabian, GB/T 7714 (Çin kaynakça standardı) vb.
 - [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları ve sayfa numaralandırma.
 - [ ] **İçindekiler otomatik doldurma:** Başlıklardan ve eklenen bölümlerden sayfa numaralarını hesaplama.
 - [ ] **Erişilebilirlik:** Modal odağını hapeste tutma, `aria-live` geri bildirimleri, tam klavye gezinmesi.
