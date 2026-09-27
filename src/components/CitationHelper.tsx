@@ -1,8 +1,9 @@
 import React from 'react';
 import { Icons } from './Icons';
+import { CitationImport } from './CitationImport';
 import { TranslationKeys } from '../i18n';
-import { CitationStyle } from '../types';
-import { CITATION_STYLES, citationToHtml } from '../services/citationFormats';
+import { CitationRecord, CitationStyle } from '../types';
+import { CITATION_STYLES, citationToHtml, ExportFormat } from '../services/citationFormats';
 
 interface CitationHelperProps {
     citationInput: string;
@@ -12,9 +13,15 @@ interface CitationHelperProps {
     handleFetchCitation: () => void;
     copyToClipboard: () => void;
     handleStyleChange: (style: CitationStyle) => void;
-    handleExport: (format: 'bibtex' | 'ris') => void;
+    handleExport: (format: ExportFormat) => void;
     citationStyle: CitationStyle;
     hasRecord: boolean;
+    importedRecords: CitationRecord[];
+    activeSourceId: string | null;
+    renderImportedCitation: (record: CitationRecord, index: number) => string;
+    handleImportFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    handleSelectImported: (record: CitationRecord) => void;
+    handleExportAll: (format: ExportFormat) => void;
     t: (key: keyof TranslationKeys) => string;
 }
 
@@ -29,6 +36,12 @@ export const CitationHelper: React.FC<CitationHelperProps> = ({
     handleExport,
     citationStyle,
     hasRecord,
+    importedRecords,
+    activeSourceId,
+    renderImportedCitation,
+    handleImportFile,
+    handleSelectImported,
+    handleExportAll,
     t
 }) => {
     return (
@@ -102,6 +115,16 @@ export const CitationHelper: React.FC<CitationHelperProps> = ({
                     </button>
                 </div>
             )}
+
+            <CitationImport
+                records={importedRecords}
+                activeSourceId={activeSourceId}
+                renderCitation={renderImportedCitation}
+                onSelect={handleSelectImported}
+                onImport={handleImportFile}
+                onExportAll={handleExportAll}
+                t={t}
+            />
         </div>
     );
 };

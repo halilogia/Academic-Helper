@@ -1,30 +1,25 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 import html2pdf from 'html2pdf.js';
 import { translations, TranslationKeys } from './i18n';
 import './index.css';
 
 // Types & Constants
-import { Language, Template, CitationRecord, CitationStyle } from './types';
-import { fetchCitationRecord } from './services/citationService';
+import { Language, Template } from './types';
+import { citationToPlainText } from './services/citationFormats';
 import {
-    formatCitation,
-    serializeExport,
-    exportFileName,
-    citationToPlainText,
-    ExportFormat,
-} from './services/citationFormats';
-import { 
-    TEMPLATES_KEY, 
-    LANG_KEY, 
-    THEME_KEY, 
-    DEFAULT_LOGO, 
-    getInitialData, 
-    getPdfOptions 
+    TEMPLATES_KEY,
+    LANG_KEY,
+    THEME_KEY,
+    DEFAULT_LOGO,
+    getInitialData,
+    getPdfOptions
 } from './constants';
+import { findUniversityPreset } from './constants/universityPresets';
 
 // Hooks & Services
 import { useFormState } from './hooks/useFormState';
+import { useCitation } from './hooks/useCitation';
 
 // Components
 import { Header } from './components/Header';
@@ -48,10 +43,6 @@ export default function App() {
         return saved ? JSON.parse(saved) : [];
     });
     
-    const [citationInput, setCitationInput] = useState('');
-    const [citationRecord, setCitationRecord] = useState<CitationRecord | null>(null);
-    const [citationStyle, setCitationStyle] = useState<CitationStyle>('apa7');
-    const [isCitationLoading, setIsCitationLoading] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -102,6 +93,25 @@ export default function App() {
         setTimeout(() => setStatusMsg(""), 4000);
     };
 
+    // Citation Hook (current record, style, imported library, exports)
+    const {
+        citationInput,
+        setCitationInput,
+        citationRecord,
+        citationStyle,
+        setCitationStyle,
+        importedRecords,
+        isCitationLoading,
+        formattedCitation,
+        renderImportedCitation,
+        handleFetchCitation,
+        handleImportCitationFile,
+        handleSelectImported,
+        handleExportCitation,
+        handleExportAllCitations,
+        resetCitations,
+    } = useCitation({ lang, t, showStatus });
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         updateField(e.target.name, e.target.value);
     };
@@ -117,9 +127,14 @@ export default function App() {
         }
 
         const reader = new FileReader();
-        reader.onloadstart = () => setImgError(false);
         reader.onloadend = () => {
-            if (typeof reader.result === 'string') setLogoUrl(reader.result);
+            if (typeof reader.result === 'string') {
+                setLogoUrl(reader.result);
+                // Clear the error only once the new logo is in place: a failure
+                // from the previous URL can still land while the file is being
+                // read and would otherwise win the race.
+                setImgError(false);
+            }
         };
         reader.readAsDataURL(file);
     };
@@ -134,9 +149,15 @@ export default function App() {
         setLogoUrl(DEFAULT_LOGO);
         if (fileInputRef.current) fileInputRef.current.value = "";
         setImgError(false);
-        setCitationInput('');
-        setCitationRecord(null);
+        resetCitations();
         setIsConfirmModalOpen(false);
+    };
+
+    const handleApplyUniversityPreset = (id: string) => {
+        const preset = findUniversityPreset(id);
+        if (!preset) return;
+        loadFormState({ ...formData, headerLine2: preset.headerLine2, city: preset.city });
+        showStatus(t('university_preset_applied'));
     };
 
     const handleSaveTemplate = () => {
@@ -163,43 +184,6 @@ export default function App() {
             setTemplates(prev => prev.filter(t => t.id !== templateId));
             showStatus(t('template_deleted', { name: template.name }));
         }
-    };
-
-    const formattedCitation = useMemo(
-        () => (citationRecord ? formatCitation(citationRecord, citationStyle, lang) : ''),
-        [citationRecord, citationStyle, lang],
-    );
-
-    const handleFetchCitation = async () => {
-        const input = citationInput.trim();
-        if (!input) return;
-
-        setIsCitationLoading(true);
-
-        try {
-            setCitationRecord(await fetchCitationRecord(input, lang, t));
-        } catch (error: unknown) {
-            setCitationRecord(null);
-            const errorMessage = error instanceof Error ? error.message : String(error);
-            showStatus(`${lang === 'tr' ? 'Hata' : 'Error'}: ${errorMessage}`);
-        } finally {
-            setIsCitationLoading(false);
-        }
-    };
-
-    const handleExportCitation = (format: ExportFormat) => {
-        if (!citationRecord) return;
-        const content = serializeExport(citationRecord, format);
-        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = exportFileName(citationRecord, format);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showStatus(t('citation_exported', { format: format.toUpperCase() }));
     };
 
     const copyToClipboard = () => {
@@ -278,6 +262,12 @@ export default function App() {
                         handleExport={handleExportCitation}
                         citationStyle={citationStyle}
                         hasRecord={citationRecord !== null}
+                        importedRecords={importedRecords}
+                        activeSourceId={citationRecord?.sourceId ?? null}
+                        renderImportedCitation={renderImportedCitation}
+                        handleImportFile={handleImportCitationFile}
+                        handleSelectImported={handleSelectImported}
+                        handleExportAll={handleExportAllCitations}
                         t={t}
                     />
 
@@ -288,6 +278,7 @@ export default function App() {
                         handleLogoUpload={handleLogoUpload}
                         handleResetLogo={handleResetLogo}
                         fileInputRef={fileInputRef}
+                        handleApplyPreset={handleApplyUniversityPreset}
                         t={t}
                     />
                 </div>
