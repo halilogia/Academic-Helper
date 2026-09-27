@@ -62,8 +62,7 @@ Bu proje, modern web teknolojileri kullanılarak performanslı ve modüler bir y
 
 📚 Dokümantasyon
 
-- [CHANGELOG.md](CHANGELOG.md) — sürüm bazlı yapılan değişiklikler
-- [ROADMAP.md](ROADMAP.md) — açık işler (tamamlananlar changelog'a taşınır)
+- [CHANGELOG.md](CHANGELOG.md) — sürüm bazlı yapılan değişiklikler ve (dosyanın sonunda) açık işlerin yol haritası
 - [ARCHITECTURE.md](ARCHITECTURE.md) — bileşen akışı, dizin yapısı, mimari ilkeler
 - [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) — tipografi standartları, html2canvas/oklch tuzakları, test notları
 

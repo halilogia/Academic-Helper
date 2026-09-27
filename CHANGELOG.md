@@ -1,13 +1,13 @@
-# 📜 Changelog - Academic Helper
+# 📜 Changelog & Roadmap - Academic Helper
 
-All notable changes to the Academic Helper project will be documented in this file.
+Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağısı** hâlâ açık olan işlerin listesi. Tamamlanan her madde aşağıdan kalkar ve yukarıya yazılır; ayrı bir roadmap dosyası tutulmaz.
 
 ## [Unreleased]
 
 ### Added
 - **MLA 9 and Chicago 17 citation styles** alongside APA 7, switchable at runtime from the citation panel.
 - **BibTeX (`.bib`) and RIS (`.ris`) export** of the resolved record, ready for LaTeX / Zotero / Mendeley.
-- **IEEE citation style** with reference numbering: `formatCitation(record, style, lang, index?)` prefixes `[n]` for IEEE when a list position is supplied, which is how the imported bibliography renders. *(completes the "Gelişmiş Kaynakça Formatları" roadmap item)*
+- **IEEE citation style** with reference numbering: `formatCitation(record, style, lang, index?)` prefixes `[n]` for IEEE when a list position is supplied, which is how the imported bibliography renders. *(closes the "Gelişmiş Kaynakça Formatları" item)*
 - **`.bib` / `.ris` import** (`src/services/importService.ts`): reads Zotero, Mendeley and JabRef exports, with a LaTeX cleanup pass, `45--67` → `45-67` page normalisation, tolerant entry-type mapping and content sniffing when the extension is unknown.
 - **Bibliography workbench** (`CitationImport.tsx`): a loaded library is listed in the selected style, any entry can be promoted to the citation output for copying, and the whole library is downloadable as one `bibliography.bib` / `bibliography.ris`.
 - **University presets** for ODTÜ, Hacettepe, Gazi, İTÜ, Boğaziçi, Marmara, İstanbul and Ege — official institution name and city are filled in, while the faculty line is left for the student.
@@ -44,8 +44,8 @@ All notable changes to the Academic Helper project will be documented in this fi
 - `Ğ` was missing from the LaTeX Turkish-character map and was emitted raw, which would not compile.
 - LaTeX `\&`-style escapes in a BibTeX title are no longer flagged as a useless escape by the linter.
 
-### Roadmap
-`[Unreleased]` now closes v1.1.0 and v1.2.0. Carried into the rewritten [ROADMAP.md](ROADMAP.md): rich-text editor, AI reference parser, bibliography list editing, CSL/BibLaTeX support, more styles, accessibility, cover variants.
+### Notes
+`[Unreleased]` closes v1.1.0 and v1.2.0 in full. The remaining work is listed under [🗺️ Roadmap](#-roadmap) at the bottom of this file.
 
 ## [1.0.0] - 2026-08-25
 ### Added
@@ -58,3 +58,32 @@ All notable changes to the Academic Helper project will be documented in this fi
 - Multilingual interface support (English / Turkish).
 - Custom logo upload and aspect ratio preserve controls.
 - GNU General Public License v3.0 licensing.
+
+---
+
+## 🗺️ Roadmap
+
+Buradaki maddeler **henüz yapılmamış** işlerdir; tamamlananlar yukarıdaki sürüm notlarına taşınır ve buradan silinir.
+
+Durum: `main` — 1.0.0 yayınlandı, v1.1.0 ve v1.2.0 kapandı, aşağıdaki maddeler açık.
+
+### 🌟 Uzun Dönem (v2.0.0)
+
+- [ ] **Akademik Rapor Düzenleyici:** Zengin metin editörü ve akademik stil denetleyicisi.
+- [ ] **Akıllı Referans Tarayıcı:** PDF yükleyerek içindeki kaynakçayı otomatik çıkaran AI destekli ayrıştırıcı.
+
+### 🔧 Yeni Adaylar
+
+- [ ] **Kaynakça listesi düzenleme:** İçe aktarılan kayıtlar üzerinde arama, sıralama ve tek kaydı silme; toplu dışa aktarımda yalnızca seçili kayıtlar.
+- [ ] **Kaynakça için LaTeX etiketleri:** Dışa aktarımda `\cite{...}` anahtarları üretme ve kaynak defteri (`thebibliography` yerine `.bib`) seçeneği.
+- [ ] **CSL / BibLaTeX desteği:** `@article*` alanları (urldate, langid, shorttitle) ve `date`/`eventdate` gibi alanların içe aktarımda korunması.
+- [ ] **Daha fazla stil:** Harvard, Turabian, GB/T 7714 (Çin kaynakça standardı) vb.
+- [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları ve sayfa numaralandırma.
+- [ ] **İçindekiler otomatik doldurma:** Başlıklardan ve eklenen bölümlerden sayfa numaralarını hesaplama.
+- [ ] **Erişilebilirlik:** Modal odağını hapeste tutma, `aria-live` geri bildirimleri, tam klavye gezinmesi.
+- [ ] **Çoklu içerik dili:** Arayüz dili ile belge içeriği dilini ayrı ayrı seçebilme (LaTeX `babel` paketi seçimi gibi).
+
+### 📌 Karar Notları
+
+- **Bulut senkronizasyonu bilinçli olarak hesapsız bırakıldı.** Uygulama sunucusuz çalışıyor ve mimari ilkesi veriyi tarayıcıdan çıkarmamak. Cihazlar arası taşıma JSON dosyası ve link ile çözülüyor. Gerçek bir hesap/veritabanı katmanı istenirse bu, mimari bir karar ve ayrı bir sürüm olmalı.
+- **Çoklu sayfa desteği şu an elle içerikli.** Özet ve içindekiler metni kullanıcı tarafından giriliyor; zengin metin editörü v2.0.0'ın konusu.
