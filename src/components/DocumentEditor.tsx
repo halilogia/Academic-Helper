@@ -3,6 +3,7 @@ import { Icons } from './Icons';
 import { InputField } from './InputField';
 import { FormData } from '../types';
 import { TranslationKeys } from '../i18n';
+import { UNIVERSITY_PRESETS } from '../constants/universityPresets';
 
 interface DocumentEditorProps {
     formData: FormData;
@@ -11,6 +12,7 @@ interface DocumentEditorProps {
     handleLogoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
     handleResetLogo: () => void;
     fileInputRef: React.RefObject<HTMLInputElement | null>;
+    handleApplyPreset: (id: string) => void;
     t: (key: keyof TranslationKeys) => string;
 }
 
@@ -21,6 +23,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     handleLogoUpload,
     handleResetLogo,
     fileInputRef,
+    handleApplyPreset,
     t
 }) => {
     return (
@@ -42,8 +45,9 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                                     ref={fileInputRef}
                                     type="file" 
                                     className="hidden" 
-                                    accept="image/*" 
-                                    onChange={handleLogoUpload} 
+                                    accept="image/*"
+                                    data-testid="logo-input"
+                                    onChange={handleLogoUpload}
                                 />
                             </label>
                             {logoUrl && (
@@ -61,6 +65,27 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 </div>
 
                 <h3 className="font-bold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2">{t('top_section')}</h3>
+                <label className="block">
+                    <span className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                        {t('university_preset_label')}
+                    </span>
+                    <select
+                        data-testid="university-preset"
+                        defaultValue=""
+                        onChange={(e) => {
+                            handleApplyPreset(e.target.value);
+                            e.target.value = "";
+                        }}
+                        className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <option value="">{t('university_preset_placeholder')}</option>
+                        {UNIVERSITY_PRESETS.map((preset) => (
+                            <option key={preset.id} value={preset.id}>
+                                {preset.headerLine2} — {preset.city}
+                            </option>
+                        ))}
+                    </select>
+                </label>
                 <InputField label={t('university_name')} name="headerLine2" value={formData.headerLine2} onChange={handleChange} />
                 <InputField label={t('faculty_institute')} name="headerLine3" value={formData.headerLine3} onChange={handleChange} />
             </div>
