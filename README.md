@@ -9,8 +9,9 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 - **Canlı Önizleme:** Sol panelden (mobilde üst panel) bilgileri girdiğiniz anda, sağ tarafta A4 kağıdı üzerindeki görünümü anlık olarak görebilirsiniz.
 - **PDF Olarak İndir:** Hazırladığınız kapağı tek butonla, kayma veya bozulma olmadan PDF formatında indirebilirsiniz.
 - **Akademik Format:** Başlıklar 16 punto, Ödev Konusu 14 punto, Öğrenci/Danışman bilgileri 12 punto olacak şekilde evrensel akademik yazım kılavuzlarına göre ayarlanmıştır.
-- **Hızlı Kaynakça Oluşturucu (APA 7 / MLA 9 / Chicago 17):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde seçtiğiniz akademik stilde oluşturabilirsiniz.
-- **Dışa Aktarma (BibTeX / RIS):** Oluşturulan kaydı tek tıkla `.bib` veya `.ris` dosyası olarak indirebilir, doğrudan LaTeX veya Zotero/Mendeley gibi araçlara aktarabilirsiniz.
+- **Hızlı Kaynakça Oluşturucu (APA 7 / MLA 9 / Chicago 17 / IEEE):** DOI veya ISBN numarası girerek makale ve kitap kaynakçalarınızı saniyeler içinde seçtiğiniz akademik stilde oluşturabilirsiniz. IEEE seçildiğinde kaynaklar `[1]`, `[2]` … şeklinde numaralandırılır.
+- **Kaynakça İçe/Dışa Aktarma:** Zotero, Mendeley veya JabRef'ten aldığınız `.bib` / `.ris` dosyasını yükleyip tüm kayıtları seçtiğiniz stilde listeleyebilir, tek kaydı kopyalamak için seçebilir ve tüm kütüphaneyi tek dosya olarak `.bib` / `.ris` olarak indirebilirsiniz.
+- **Üniversite Şablonları:** ODTÜ, Hacettepe, Gazi, İTÜ, Boğaziçi, Marmara, İstanbul ve Ege için hazır üniversite adı ve şehir şablonları.
 - **Şablon Yönetimi:** Sık kullandığınız kapak bilgilerini şablon olarak kaydedebilir ve daha sonra tek tıkla tekrar yükleyebilirsiniz.
 - **Çok Dilli Destek:** Arayüz ve varsayılan içerikler için Türkçe ve İngilizce dil desteği mevcuttur.
 - **Font Garantisi:** Sistem öncelikli olarak bilgisayarınızdaki "Times New Roman" fontunu kullanır. Bulunamazsa Google Fonts üzerinden alternatifleri yükleyerek çıktının her zaman doğru görünmesini sağlar.
@@ -33,10 +34,10 @@ Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** m
 | `npm run lint` | ESLint denetimi yapar. |
 | `npm test` | Vitest birim testlerini çalıştırır (kaynakça biçimlendirme + dışa aktarma). |
 | `npm run test:coverage` | Birim testlerini kapsam raporuyla çalıştırır. |
-| `npm run test:e2e` | Playwright testlerini çalıştırır; A4 sayfa geometrisini, görsel karşılaştırmayı ve üretilen PDF'in tek sayfa olduğunu doğrular. İlk çalıştırmada `npx playwright install chromium` gerekir. |
-| `npm run test:all` | typecheck + lint + birim testler + e2e testleri. |
+| `npm run test:e2e` | Playwright testlerini çalıştırır; A4 sayfa geometrisini, görsel karşılaştırmayı, üretilen PDF'in tek sayfa olduğunu ve kaynakça içe aktarma akışını doğrular. İlk çalıştırmada `npx playwright install chromium` gerekir. |
+| `npm run test:all` | typecheck + lint + birim testler + e2e testleri (CI ile aynı kapı). |
 
-Görsel test taban görseli `e2e/pdf-layout.spec.ts-snapshots/` altında tutulur; kasıtlı bir tasarım değişikliğinden sonra `npx playwright test --update-snapshots` ile yenilenir.
+Görsel test taban görseli `e2e/pdf-layout.spec.ts-snapshots/` altında tutulur (yalnızca Windows); kasıtlı bir tasarım değişikliğinden sonra `npx playwright test --update-snapshots` ile yenilenir.
 
 ### Yayınlama
 1. `npm run build` komutu ile projenizi derleyin.
@@ -52,6 +53,7 @@ Bu proje, modern web teknolojileri kullanılarak performanslı ve modüler bir y
 - **PDF Motoru:** html2pdf.js
 - **Yazı Tipleri:** Google Fonts (Times New Roman hiyerarşisi)
 - **Test:** Vitest (birim) + Playwright (görsel/e2e) + `tsc --noEmit` (tip)
+- **CI:** GitHub Actions — her push/PR'da `npm ci` + `npm run test:all`
 
 > **Not:** Tailwind v4'in `oklch()` renkleri html2canvas tarafından parse edilemediği için, kullanılan palet `src/index.css` içinde sRGB hex değerlerine sabitlenmiştir. Yeni bir renk tonu eklerken aynı dosyaya hex karşılığını da ekleyin; aksi halde PDF üretimi başarısız olur.
 
