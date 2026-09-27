@@ -75,6 +75,19 @@ describe('serializeWorkspace / deserializeWorkspace', () => {
     it('ignores an unknown language value', () => {
         expect(deserializeWorkspace(JSON.stringify({ form: {}, lang: 'de' }))?.lang).toBeUndefined();
     });
+
+    it('carries the document language separately from the interface language', () => {
+        const snapshot = deserializeWorkspace(
+            JSON.stringify({ form: {}, lang: 'tr', contentLanguage: 'en' }),
+        );
+        expect(snapshot?.lang).toBe('tr');
+        expect(snapshot?.contentLanguage).toBe('en');
+    });
+
+    it('ignores an unknown document language', () => {
+        expect(deserializeWorkspace(JSON.stringify({ form: {}, contentLanguage: 'fr' }))?.contentLanguage)
+            .toBeUndefined();
+    });
 });
 
 describe('stripTemplateLogos', () => {

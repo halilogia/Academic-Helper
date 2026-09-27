@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icons } from './Icons';
+import { FileInputButton } from './FileInputButton';
 import { TranslationKeys } from '../i18n';
 import { BibliographyMode } from '../hooks/useTransfer';
 import { WORKSPACE_FILE_SUFFIX } from '../services/syncService';
@@ -97,19 +98,14 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
                     <Icons.Download size={14} />
                     {t('sync_export')}
                 </button>
-                <label
-                    className="px-3 py-2 text-xs font-medium rounded-md bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors flex items-center gap-1.5"
-                >
-                    <Icons.Upload size={14} />
-                    {t('sync_import')}
-                    <input
-                        type="file"
-                        className="hidden"
-                        data-testid="workspace-import-input"
-                        accept={`${WORKSPACE_FILE_SUFFIX},application/json,.json`}
-                        onChange={onImportWorkspace}
-                    />
-                </label>
+                <FileInputButton
+                    id="workspace-import-input"
+                    testId="workspace-import-input"
+                    label={t('sync_import')}
+                    Icon={Icons.Upload}
+                    accept={`${WORKSPACE_FILE_SUFFIX},application/json,.json`}
+                    onChange={onImportWorkspace}
+                />
                 <button type="button" onClick={onCopyShareLink} data-testid="copy-share-link" className={actionClass}>
                     <Icons.Plus size={14} />
                     {t('sync_share_link')}

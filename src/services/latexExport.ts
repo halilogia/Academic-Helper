@@ -1,5 +1,6 @@
-import { AbstractPage, CitationRecord, CitationStyle, FormData, TocPage } from "../types";
+import { AbstractPage, CitationRecord, CitationStyle, FormData, Language, TocPage } from "../types";
 import { citeKeys, referencesBib } from "./citationFormats";
+import { babelLanguage } from "../constants";
 
 /**
  * LaTeX output for the cover, the optional abstract / table-of-contents pages
@@ -144,6 +145,11 @@ export interface LatexOptions {
      * entries in a companion `references.bib` and only wires up `\cite`.
      */
     bibliography?: 'inline' | 'file';
+    /**
+     * Language of the document, not of the interface. Picks the `babel`
+     * package; Turkish needs it for its dotted/dotless i conventions.
+     */
+    contentLanguage?: Language;
 }
 
 export const REFERENCES_BIB_FILE = 'references.bib';
@@ -177,6 +183,7 @@ export const workspaceToLatex = ({
     style,
     title,
     bibliography = 'inline',
+    contentLanguage = 'tr',
 }: LatexOptions): string => {
     const keys = libraryCiteKeys(records);
     const hasLibrary = keys.length > 0;
@@ -203,6 +210,7 @@ export const workspaceToLatex = ({
         "\\usepackage[utf8]{inputenc}",
         "\\usepackage[T1]{fontenc}",
         "\\usepackage[turkish]{babel}",
+        `\\selectlanguage{${babelLanguage(contentLanguage)}}`,
         "\\usepackage{newtxtext}",
         ...(hasLibrary ? citePreamble() : []),
         "\\usepackage[top=3cm,bottom=3cm,left=2.5cm,right=2.5cm]{geometry}",

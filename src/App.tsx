@@ -8,6 +8,7 @@ import { Language, WorkspaceSnapshot } from './types';
 import { citationToPlainText } from './services/citationFormats';
 import {
     LANG_KEY,
+    CONTENT_LANG_KEY,
     THEME_KEY,
     DEFAULT_LOGO,
     getInitialData,
@@ -36,6 +37,9 @@ import { ExportPanel } from './components/ExportPanel';
 export default function App() {
     // --- State Management ---
     const [lang, setLang] = useState<Language>(() => (localStorage.getItem(LANG_KEY) as Language) || 'en');
+    const [contentLanguage, setContentLanguage] = useState<Language>(
+        () => (localStorage.getItem(CONTENT_LANG_KEY) as Language) || 'tr',
+    );
     const [logoUrl, setLogoUrl] = useState(DEFAULT_LOGO);
     const [imgError, setImgError] = useState(false);
     const [statusMsg, setStatusMsg] = useState("");
@@ -47,7 +51,7 @@ export default function App() {
     const printStackRef = useRef<HTMLDivElement>(null);
 
     // Form State Hook
-    const { formData, updateField, resetForm, loadFormState } = useFormState(getInitialData(lang));
+    const { formData, updateField, resetForm, loadFormState } = useFormState(getInitialData(contentLanguage));
 
     // --- Localization ---
     const t = useCallback((key: keyof TranslationKeys, params: Record<string, string> = {}) => {
@@ -72,6 +76,10 @@ export default function App() {
         }
         localStorage.setItem(THEME_KEY, theme);
     }, [theme]);
+
+    useEffect(() => {
+        localStorage.setItem(CONTENT_LANG_KEY, contentLanguage);
+    }, [contentLanguage]);
 
 
     // --- Actions ---
@@ -172,7 +180,7 @@ export default function App() {
     });
     // Transfer Hook (LaTeX + workspace sync)
     const applyWorkspace = useCallback((snapshot: WorkspaceSnapshot) => {
-        if (snapshot.form) loadFormState({ ...getInitialData(lang), ...snapshot.form });
+        if (snapshot.form) loadFormState({ ...getInitialData(contentLanguage), ...snapshot.form });
         if (snapshot.templates) setTemplates(snapshot.templates);
         if (snapshot.citations) setImportedRecords(snapshot.citations);
         applyPages({ abstractPage: snapshot.abstractPage, tocPage: snapshot.tocPage });
@@ -180,13 +188,18 @@ export default function App() {
             setLang(snapshot.lang);
             localStorage.setItem(LANG_KEY, snapshot.lang);
         }
+        if (snapshot.contentLanguage) {
+            setContentLanguage(snapshot.contentLanguage);
+            localStorage.setItem(CONTENT_LANG_KEY, snapshot.contentLanguage);
+        }
         if (snapshot.theme) setTheme(snapshot.theme);
-    }, [lang, loadFormState, applyPages, setImportedRecords, setTemplates]);
+    }, [lang, contentLanguage, loadFormState, applyPages, setImportedRecords, setTemplates]);
 
     const transfer = useTransfer({
         form: formData,
         templates,
         lang,
+        contentLanguage,
         theme,
         abstractPage,
         tocPage,
@@ -204,7 +217,7 @@ export default function App() {
     }, []);
 
     const triggerReset = () => {
-        resetForm(getInitialData(lang));
+        resetForm(getInitialData(contentLanguage));
         setLogoUrl(DEFAULT_LOGO);
         if (fileInputRef.current) fileInputRef.current.value = "";
         setImgError(false);
@@ -235,6 +248,8 @@ export default function App() {
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-700">
                     <Header
                         lang={lang}
+                        contentLanguage={contentLanguage}
+                        setContentLanguage={setContentLanguage}
                         theme={theme}
                         isDownloading={isDownloading}
                         toggleLang={toggleLang}

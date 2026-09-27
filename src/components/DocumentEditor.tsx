@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Icons } from './Icons';
 import { InputField } from './InputField';
 import { FormData } from '../types';
@@ -38,13 +38,17 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                     <div className="flex flex-col gap-2">
                         <p className="text-xs text-blue-700 dark:text-blue-400">{t('logo_help')}</p>
                         <div className="flex gap-2">
-                            <label className="flex-1 flex items-center justify-center px-4 py-2 bg-white dark:bg-gray-600 border border-blue-300 dark:border-gray-500 rounded-md cursor-pointer hover:bg-blue-50 dark:hover:bg-gray-500 transition-colors shadow-sm">
+                            <label
+                                htmlFor="logo-upload"
+                                className="flex-1 flex items-center justify-center px-4 py-2 bg-white dark:bg-gray-600 border border-blue-300 dark:border-blue-500 rounded-md cursor-pointer hover:bg-blue-50 dark:hover:bg-gray-500 transition-colors shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 has-[:focus-visible]:ring-offset-1"
+                            >
                                 <Icons.Upload size={16} className="text-blue-600 dark:text-blue-300 mr-2" />
                                 <span className="text-sm text-blue-600 dark:text-blue-200 font-medium">{logoUrl ? t('change_logo') : t('upload_logo')}</span>
-                                <input 
+                                <input
+                                    id="logo-upload"
                                     ref={fileInputRef}
-                                    type="file" 
-                                    className="hidden" 
+                                    type="file"
+                                    className="sr-only"
                                     accept="image/*"
                                     data-testid="logo-input"
                                     onChange={handleLogoUpload}

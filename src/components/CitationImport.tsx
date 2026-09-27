@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icons } from './Icons';
+import { FileInputButton } from './FileInputButton';
 import { TranslationKeys } from '../i18n';
 import { CitationRecord } from '../types';
 import { citationToHtml, ExportFormat } from '../services/citationFormats';
@@ -29,20 +30,36 @@ export const CitationImport: React.FC<CitationImportProps> = ({
     onExportAll,
     t
 }) => {
+    /** Arrow keys / Home / End walk the list so it can be used without a mouse. */
+    const onNavigate = (e: React.KeyboardEvent, index: number, total: number) => {
+        const last = total - 1;
+        const target =
+            e.key === 'ArrowDown' || e.key === 'ArrowRight'
+                ? Math.min(index + 1, last)
+                : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+                  ? Math.max(index - 1, 0)
+                  : e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? last
+                      : undefined;
+        if (target === undefined || target === index) return;
+        e.preventDefault();
+        const buttons = (e.currentTarget.closest('ol') as HTMLElement | null)?.querySelectorAll('button');
+        buttons?.[target]?.focus();
+    };
+
     return (
         <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700" data-testid="citation-import">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <label className="inline-flex items-center justify-center gap-2 px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-xs font-medium text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
-                    <Icons.Upload size={14} />
-                    {t('citation_import_label')}
-                    <input
-                        type="file"
-                        className="hidden"
-                        data-testid="citation-import-input"
-                        accept={IMPORT_EXTENSIONS.join(',')}
-                        onChange={onImport}
-                    />
-                </label>
+                <FileInputButton
+                    id="citation-import-input"
+                    testId="citation-import-input"
+                    label={t('citation_import_label')}
+                    Icon={Icons.Upload}
+                    accept={IMPORT_EXTENSIONS.join(',')}
+                    onChange={onImport}
+                />
                 <p className="text-[11px] text-gray-500 dark:text-gray-400">{t('citation_import_help')}</p>
             </div>
 
@@ -79,6 +96,7 @@ export const CitationImport: React.FC<CitationImportProps> = ({
                                     <button
                                         type="button"
                                         onClick={() => onSelect(record)}
+                                        onKeyDown={(e) => onNavigate(e, index, records.length)}
                                         aria-current={isActive}
                                         className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs border transition-colors ${
                                             isActive

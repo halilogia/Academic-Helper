@@ -84,6 +84,10 @@
     university_preset_label: string;
     university_preset_placeholder: string;
     university_preset_applied: string;
+    ui_language: string;
+    content_language: string;
+    switch_to_dark: string;
+    switch_to_light: string;
     keywords: string;
     abstract_page: string;
     default_abstract_title: string;

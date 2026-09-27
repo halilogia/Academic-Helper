@@ -54,6 +54,8 @@ export const deserializeWorkspace = (raw: string): WorkspaceSnapshot | null => {
 
     return {
         lang: (body.lang === 'tr' || body.lang === 'en' ? body.lang : undefined) as Language | undefined,
+        contentLanguage:
+            body.contentLanguage === 'tr' || body.contentLanguage === 'en' ? body.contentLanguage : undefined,
         theme: typeof body.theme === 'string' ? body.theme : undefined,
         form: asRecord(body.form) as Partial<Workspace['form']>,
         abstractPage: asRecord(body.abstractPage) as Partial<Workspace['abstractPage']>,

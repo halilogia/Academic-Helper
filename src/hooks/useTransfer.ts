@@ -21,6 +21,7 @@ export interface UseTransferOptions {
     form: FormData;
     templates: Template[];
     lang: Language;
+    contentLanguage: Language;
     theme: string;
     abstractPage: AbstractPage;
     tocPage: TocPage;
@@ -41,6 +42,7 @@ export function useTransfer({
     form,
     templates,
     lang,
+    contentLanguage,
     theme,
     abstractPage,
     tocPage,
@@ -56,6 +58,7 @@ export function useTransfer({
     const snapshot = (): Workspace => ({
         version: 1,
         lang,
+        contentLanguage,
         theme,
         form,
         abstractPage,
@@ -65,8 +68,18 @@ export function useTransfer({
     });
 
     const latex = useCallback(
-        () => workspaceToLatex({ form, abstractPage, tocPage, records, style, title: form.subject, bibliography: bibliographyMode }),
-        [form, abstractPage, tocPage, records, style, bibliographyMode],
+        () =>
+            workspaceToLatex({
+                form,
+                abstractPage,
+                tocPage,
+                records,
+                style,
+                title: form.subject,
+                bibliography: bibliographyMode,
+                contentLanguage,
+            }),
+        [form, abstractPage, tocPage, records, style, bibliographyMode, contentLanguage],
     );
 
     const copyLatex = () => {

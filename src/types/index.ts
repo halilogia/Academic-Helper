@@ -90,6 +90,8 @@ export interface TocPage {
 export interface Workspace {
     version: 1;
     lang: Language;
+    /** Language of the document, independent of the interface language. */
+    contentLanguage?: Language;
     theme: string;
     form: FormData;
     abstractPage: AbstractPage;
@@ -101,6 +103,7 @@ export interface Workspace {
 /** A snapshot as it comes back from a file or a link: every field is optional. */
 export interface WorkspaceSnapshot {
     lang?: Language;
+    contentLanguage?: Language;
     theme?: string;
     form?: Partial<FormData>;
     abstractPage?: Partial<AbstractPage>;

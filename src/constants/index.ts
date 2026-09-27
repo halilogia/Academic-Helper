@@ -3,7 +3,21 @@ import { translations } from '../i18n';
 
 export const TEMPLATES_KEY = 'academicHelperTemplates';
 export const LANG_KEY = 'academicHelperLang';
+export const CONTENT_LANG_KEY = 'academicHelperContentLang';
 export const THEME_KEY = 'theme';
+
+/**
+ * The language of the *document*, independent of the interface language. It
+ * drives the cover defaults and the LaTeX `babel` package, so a Turkish student
+ * can work in an English interface and vice versa.
+ */
+export const CONTENT_LANGUAGES: { id: Language; label: string; babel: string }[] = [
+    { id: 'tr', label: 'Türkçe', babel: 'turkish' },
+    { id: 'en', label: 'English', babel: 'english' },
+];
+
+export const babelLanguage = (contentLanguage: Language): string =>
+    CONTENT_LANGUAGES.find((entry) => entry.id === contentLanguage)?.babel ?? 'english';
 
 /** Id of the element handed to html2pdf; see `getPdfOptions`. */
 export const PRINT_STACK_ID = 'print-stack';
