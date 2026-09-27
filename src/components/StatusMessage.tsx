@@ -11,6 +11,7 @@ interface StatusMessageProps {
 export const StatusMessage: React.FC<StatusMessageProps> = ({ message }) => {
     return (
         <div
+            data-testid="app-status"
             className={`mb-4 p-3 rounded-md border text-center font-medium transition-colors ${
                 message
                     ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-500/30 animate-pulse'

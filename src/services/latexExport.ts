@@ -1,6 +1,7 @@
 import { AbstractPage, CitationRecord, CitationStyle, FormData, Language, TocPage } from "../types";
 import { citeKeys, referencesBib } from "./citationFormats";
 import { babelLanguage } from "../constants";
+import { richTextToLatex } from "./richText";
 
 /**
  * LaTeX output for the cover, the optional abstract / table-of-contents pages
@@ -60,7 +61,7 @@ export const abstractPageLatex = (page: AbstractPage, keys: string[] = []): stri
     if (!page.enabled) return null;
     return lines(
         `\\section*{${texTr(page.title || "Abstract")}}`,
-        applyCiteKeys(texTr(page.body), keys).replace(/(.{100,120}?)\s(?=\S)/g, "$1\n"),
+        applyCiteKeys(richTextToLatex(page.body), keys).replace(/(.{100,120}?)\s(?=\S)/g, "$1\n"),
         page.keywords.trim() ? `\\vspace{0.5cm}\\noindent\\textbf{${KEYWORDS_LABEL}}: ${texTr(page.keywords)}` : null,
     );
 };

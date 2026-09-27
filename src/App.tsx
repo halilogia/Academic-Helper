@@ -5,7 +5,6 @@ import './index.css';
 
 // Types & Constants
 import { Language, WorkspaceSnapshot } from './types';
-import { citationToPlainText } from './services/citationFormats';
 import {
     LANG_KEY,
     CONTENT_LANG_KEY,
@@ -32,6 +31,7 @@ import { DocumentEditor } from './components/DocumentEditor';
 import { DocumentPreview } from './components/DocumentPreview';
 import { ResetModal } from './components/ResetModal';
 import { ExtraPages } from './components/ExtraPages';
+import { ReferenceScanner } from './components/ReferenceScanner';
 import { ExportPanel } from './components/ExportPanel';
 
 export default function App() {
@@ -163,6 +163,8 @@ export default function App() {
         handleExportCitation,
         handleExportAllCitations,
         setImportedRecords,
+        addScannedRecords,
+        copyToClipboard,
         resetCitations,
     } = useCitation({ lang, t, showStatus });
 
@@ -234,14 +236,6 @@ export default function App() {
     };
 
 
-    const copyToClipboard = () => {
-        navigator.clipboard.writeText(citationToPlainText(formattedCitation)).then(() => {
-            showStatus(t('citation_copied'));
-        }, () => {
-            showStatus(t('copy_error'));
-        });
-    };
-
     return (
         <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 font-sans print:bg-white print:p-0">
             <div className="max-w-6xl mx-auto mb-6 print-hidden">
@@ -288,6 +282,8 @@ export default function App() {
                         handleExportAll={handleExportAllCitations}
                         t={t}
                     />
+
+                    <ReferenceScanner onAdd={addScannedRecords} t={t} />
 
                     <ExportPanel
                         onCopyLatex={transfer.copyLatex}

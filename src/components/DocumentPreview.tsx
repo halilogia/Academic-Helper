@@ -2,6 +2,7 @@
 import { AbstractPage, FormData, TocPage } from '../types';
 import { TranslationKeys } from '../i18n';
 import { PRINT_STACK_ID } from '../constants';
+import { sanitizeRichText } from '../services/richText';
 
 interface DocumentPreviewProps {
     formData: FormData;
@@ -118,9 +119,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                         <h2 className="text-[16pt] font-bold text-center mb-[1.2cm] shrink-0">
                             {abstractPage.title}
                         </h2>
-                        <div className="w-full flex-1 min-h-0 text-[12pt] leading-relaxed text-justify whitespace-pre-wrap break-words overflow-hidden">
-                            {abstractPage.body}
-                        </div>
+                        <div
+                            className="ah-rich-text w-full flex-1 min-h-0 text-[12pt] leading-relaxed text-justify break-words overflow-hidden"
+                            data-testid="abstract-body"
+                            dangerouslySetInnerHTML={{ __html: sanitizeRichText(abstractPage.body) }}
+                        />
                         {abstractPage.keywords.trim() && (
                             <p className="w-full text-[12pt] mt-[0.8cm] shrink-0">
                                 <span className="font-bold italic">{t('keywords')}:</span>{' '}

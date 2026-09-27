@@ -1,7 +1,10 @@
-import React from 'react';
+﻿import React from 'react';
 import { Icons } from './Icons';
+import { RichTextEditor } from './RichTextEditor';
+import { StyleChecker } from './StyleChecker';
 import { AbstractPage, TocItem, TocPage } from '../types';
 import { TranslationKeys } from '../i18n';
+import { escapeHtml, richTextToRawText } from '../services/richText';
 
 interface ExtraPagesProps {
     abstractPage: AbstractPage;
@@ -69,13 +72,18 @@ export const ExtraPages: React.FC<ExtraPagesProps> = ({
                         aria-label={t('abstract_title')}
                         className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
-                    <textarea
+                    <RichTextEditor
                         value={abstractPage.body}
-                        onChange={(e) => onChangeAbstract('body', e.target.value)}
+                        onChange={(html) => onChangeAbstract('body', html)}
+                        ariaLabel={t('abstract_body')}
                         placeholder={t('abstract_body')}
-                        aria-label={t('abstract_body')}
-                        rows={5}
-                        className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                        minRows={6}
+                        t={t}
+                    />
+                    <StyleChecker
+                        text={richTextToRawText(abstractPage.body)}
+                        onFix={(fixed) => onChangeAbstract('body', escapeHtml(fixed))}
+                        t={t}
                     />
                     <input
                         type="text"

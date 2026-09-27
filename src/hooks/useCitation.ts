@@ -6,6 +6,7 @@ import { fetchCitationRecord } from '../services/citationService';
 import { parseCitationFile } from '../services/importService';
 import {
     bulkExportFileName,
+    citationToPlainText,
     ExportFormat,
     exportFileName,
     formatCitation,
@@ -105,6 +106,27 @@ export function useCitation({ lang, t, showStatus }: UseCitationOptions) {
         showStatus(t('citation_export_all_done', { count: String(importedRecords.length) }));
     };
 
+    /** Adds scanned records to the library, skipping ones already present. */
+    const addScannedRecords = useCallback((incoming: CitationRecord[]) => {
+        if (incoming.length === 0) return 0;
+        setImportedRecords((prev) => {
+            const known = new Set(prev.map((record) => record.sourceId));
+            const fresh = incoming.filter((record) => !known.has(record.sourceId));
+            return [...prev, ...fresh];
+        });
+        // Same as the .bib import: the first entry becomes the working copy.
+        setCitationRecord(incoming[0]);
+        return incoming.length;
+    }, []);
+
+    /** Copies the citation output to the clipboard, without its markup. */
+    const copyToClipboard = useCallback(() => {
+        navigator.clipboard.writeText(citationToPlainText(formattedCitation)).then(
+            () => showStatus(t('citation_copied')),
+            () => showStatus(t('copy_error')),
+        );
+    }, [formattedCitation, showStatus, t]);
+
     const resetCitations = () => {
         setCitationInput('');
         setCitationRecord(null);
@@ -119,12 +141,14 @@ export function useCitation({ lang, t, showStatus }: UseCitationOptions) {
         setCitationStyle,
         importedRecords,
         setImportedRecords,
+        addScannedRecords,
         isCitationLoading,
         formattedCitation,
         renderImportedCitation,
         handleFetchCitation,
         handleImportCitationFile,
         handleSelectImported: setCitationRecord,
+        copyToClipboard,
         handleExportCitation,
         handleExportAllCitations,
         resetCitations,

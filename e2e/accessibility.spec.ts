@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+﻿import { test, expect, Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -64,7 +64,7 @@ test.describe('accessibility', () => {
     });
 
     test('status messages are announced through a live region', async ({ page }) => {
-        const status = page.locator('[role="status"]');
+        const status = page.getByTestId('app-status');
         await expect(status).toHaveAttribute('aria-live', 'polite');
         await expect(status).toHaveAttribute('aria-atomic', 'true');
 
@@ -76,7 +76,7 @@ test.describe('accessibility', () => {
 
     test('the status region reports a completed action', async ({ page }) => {
         await page.setInputFiles('[data-testid="citation-import-input"]', BIB_FIXTURE);
-        await expect(page.locator('[role="status"]')).toContainText('2 records imported');
+        await expect(page.getByTestId('app-status')).toContainText('2 records imported');
     });
 
     test('the file pickers are reachable by keyboard', async ({ page }) => {
