@@ -1,6 +1,6 @@
 {
   "name": "odev-kapagi-olusturucu",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "Academic Helper is a practical web tool that allows you to create assignment cover pages in seconds, fully compliant with Graduate School and Faculty standards (16-14-12 point hierarchy, Times New Roman font, etc.).",
   "type": "module",
   "main": "i18n.js",

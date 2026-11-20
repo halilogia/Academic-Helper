@@ -68,9 +68,14 @@ Bu proje, modern web teknolojileri kullanılarak performanslı ve modüler bir y
 
 📚 Dokümantasyon
 
-- [CHANGELOG.md](CHANGELOG.md) — sürüm bazlı yapılan değişiklikler ve (dosyanın sonunda) açık işlerin yol haritası
 - [ARCHITECTURE.md](ARCHITECTURE.md) — bileşen akışı, dizin yapısı, mimari ilkeler
-- [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) — tipografi standartları, html2canvas/oklch tuzakları, test notları
+- [DESIGN.md](DESIGN.md) — tasarım token'ları (palet, tipografi, boşluk, yarıçap) ve görsel/komponent kuralları
+- [KNOWLEDGE.md](KNOWLEDGE.md) — mimari değişmezler, kritik tuzaklar ve geliştirme konvansiyonları
+- [TASKS.md](TASKS.md) — açık işler, backlog ve tamamlanan kilometre taşları
+- [AGENTS.md](AGENTS.md) — ajan yönetişimi, rolleri, kodlama kuralları ve doğrulama komutları
+- [ROADMAP.md](ROADMAP.md) — kısa vadeli yol haritası ve sürüm hedefleri
+- [CHANGELOG.md](CHANGELOG.md) — sürüm bazlı değişiklikler
+- [LICENSE](LICENSE) — GNU GPL v3.0
 
 📝 Lisans
 

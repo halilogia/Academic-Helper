@@ -1,8 +1,8 @@
 ﻿# 📜 Changelog & Roadmap - Academic Helper
 
-Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağısı** hâlâ açık olan işlerin listesi. Tamamlanan her madde aşağıdan kalkar ve yukarıya yazılır; ayrı bir roadmap dosyası tutulmaz.
+Bu dosya sürüm geçmişidir: yukarısı yayınlanmış sürümler, en üstte açık sürüm. Açık iş listesi [TASKS.md](TASKS.md), yön özeti [ROADMAP.md](ROADMAP.md) dosyasındadır; burada yalnızca mimari kararlar tekrarlanır.
 
-## [Unreleased]
+## [Unreleased] — 2.1.0
 
 ### Changed
 - **Minimal premium theme.** The UI now runs on semantic tokens (`--ah-canvas`,
@@ -28,6 +28,13 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
   ≥16px so iOS Safari no longer zooms on focus.
 - **No theme flash:** an inline script applies `localStorage.theme` before the
   first paint.
+
+### Fixed
+- **One language control in the header.** The interface toggle and the
+  document-language select sat side by side and read as duplicates; the
+  document language now lives in the cover form it actually drives.
+
+## [2.0.0] - 2026-10-26
 
 ### Added
 - **MLA 9 and Chicago 17 citation styles** alongside APA 7, switchable at runtime from the citation panel.
@@ -107,16 +114,12 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 
 ## 🗺️ Roadmap
 
-Buradaki maddeler **henüz yapılmamış** işlerdir; tamamlananlar yukarıdaki sürüm notlarına taşınır ve buradan silinir.
+Açık iş listesi tek yerde tutulur: [TASKS.md](TASKS.md). Yön özeti
+[ROADMAP.md](ROADMAP.md); bu bölüm yalnızca değişmeyecek mimari kararları ve
+sürüm durumunu kaydeder.
 
-Durum: `main` — 1.0.0 yayınlandı; v1.1.0, v1.2.0 ve v2.0.0 kapandı, aşağıdaki maddeler açık.
-
-### 🔧 Yeni Adaylar
-
-- [ ] **Kaynakça listesi düzenleme:** İçe aktarılan kayıtlar üzerinde arama, sıralama ve tek kaydı silme; toplu dışa aktarımda yalnızca seçili kayıtlar.
-- [ ] **Yerleşim varyantları:** Farklı kenar boşluğu / hizalama seçenekleri, logo yerleşimi varyantları, sayfa numaralandırma.
-- [ ] **İçindekiler otomatik doldurma:** Başlıklardan ve eklenen bölümlerden sayfa numaralarını hesaplama.
-- [ ] **Kaynak tarayıcıyı genişletme:** Tarayıcı şu an APA/MLA/Chicago/Turabian/IEEE/Harvard/GB-T 7714 kalıplarını tanıyor; sütunlu ve çok dilli kaynakça listeleri için iyileştirme.
+Durum: `main` — 2.0.0 yayınlandı (2026-10-26); 2.1.0 açık (tema + dil kontrolü
+tamamlandı, kaynakça tezgâhı ve yerleşim varyantları bekliyor).
 
 ### 📌 Karar Notları
 

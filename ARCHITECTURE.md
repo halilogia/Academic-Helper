@@ -114,8 +114,10 @@ e2e/
 ├── citation-workflow.spec.ts     # .bib import, style switching, bulk export, university preset
 ├── export-sync.spec.ts           # LaTeX download, JSON snapshot, share-link round trip
 ├── accessibility.spec.ts         # Focus trap, live region, keyboard walk, document language
+├── editor-scanner.spec.ts        # Rich text abstract, style checker, reference scanner
 ├── fixtures/logo.png             # local logo so html2canvas never hits the network
 ├── fixtures/refs.bib             # BibTeX sample library
+├── fixtures/references.pdf       # PDF with a real text layer for the scanner test
 └── pdf-layout.spec.ts-snapshots/ # committed visual baseline (win32)
 playwright.config.ts              # builds + `vite preview` on :4173, chromium project
 vitest.config.ts                  # jsdom, src/**/*.{test,spec}.{ts,tsx}

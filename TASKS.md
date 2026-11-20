@@ -13,15 +13,8 @@ regressing the print geometry or accessibility contract.
 
 ## 🚧 In progress
 
-- [/] **Core Docs compliance:** keep `README`, `ARCHITECTURE`, `ROADMAP`,
-  `CHANGELOG`, `KNOWLEDGE`, `TASKS`, `AGENTS`, `SKILLS`, `DESIGN` present, under
-  200 lines, and linked from the README.
-- [/] **Version alignment:** `package.json` says `1.0.0` while `ROADMAP.md` labels
-  v2.0 as current and CHANGELOG keeps everything under `[Unreleased]`. Pick one
-  release version and update all three together.
-- [/] **Roadmap drift:** `ROADMAP.md` still lists BibTeX/Zotero upload as pending
-  although `.bib`/`.ris` import is implemented and tested. Reconcile the roadmap
-  with the real feature set.
+Yok. Sıradaki iş: kaynakça tezgâhında arama / sıralama / tek kayıt silme
+([Backlog](#-backlog-next)).
 
 ## 📋 Backlog (next)
 
@@ -42,8 +35,6 @@ regressing the print geometry or accessibility contract.
       where logic is currently only exercised through e2e.
 - [ ] Re-verify the Windows visual baseline after any intentional layout change
       (`npx playwright test --update-snapshots`) and commit it.
-- [ ] Refresh `ARCHITECTURE.md`'s e2e listing: `editor-scanner.spec.ts` and
-      `e2e/fixtures/references.pdf` are missing from the directory map.
 - [ ] Add a short "troubleshooting" section for the stale `dist` / port 4173 case.
 
 ### Future vision (from ROADMAP v3.0)
@@ -54,6 +45,11 @@ regressing the print geometry or accessibility contract.
 
 ## ✅ Done
 
+- **P0 docs pass** (2026-11-21): sürüm hizalandı (`2.1.0`), `[2.0.0]` sürüm
+  notları ayrıldı, ROADMAP gerçek özellik setine çekildi, CHANGELOG'daki yol
+  haritası TASKS.md'ye devredildi, `ARCHITECTURE.md` e2e haritası tamamlandı,
+  silinmiş `SKILLS.md` / `docs/KNOWLEDGE.md` bağlantıları README ve AGENTS'tan
+  kaldırıldı.
 - **Minimal premium UI theme** (2026-11-20): semantic sRGB tokens + dark mirror
   in `src/index.css`, sticky app bar, sectioned cards, redesigned form, calm
   status line, backdrop-dismissable dialog, mobile fixes (44px targets, 16px
