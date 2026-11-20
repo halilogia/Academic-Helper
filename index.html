@@ -14,19 +14,34 @@
     <meta property="og:url" content="https://odev-kapagi-olusturucu.netlify.app/">
     <meta property="og:title" content="Academic Helper: Assignment Cover & Bibliography Generator">
     <meta property="og:description" content="Create professional assignment cover pages and APA 7 bibliographies in seconds.">
-    <meta property="og:image" content="https://upload.wikimedia.org/wikipedia/tr/e/e0/Bilecik_%C5%9Eeyh_Edebali_%C3%9Cniversitesi_logosu.jpg">
+    <meta property="og:image" content="https://odev-kapagi-olusturucu.netlify.app/bilecik-logo.jpg">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://odev-kapagi-olusturucu.netlify.app/">
     <meta property="twitter:title" content="Academic Helper: Assignment Cover & Bibliography Generator">
     <meta property="twitter:description" content="Create professional assignment cover pages and APA 7 bibliographies in seconds.">
-    <meta property="twitter:image" content="https://upload.wikimedia.org/wikipedia/tr/e/e0/Bilecik_%C5%9Eeyh_Edebali_%C3%9Cniversitesi_logosu.jpg">
+    <meta property="twitter:image" content="https://odev-kapagi-olusturucu.netlify.app/bilecik-logo.jpg">
 
     <!-- Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+
+    <!--
+      Apply the saved theme before the first paint. Without this the page
+      renders light for one frame and then snaps to dark on every reload.
+    -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (error) {
+            // Storage can be blocked (private mode); the light theme is the fallback.
+            console.warn('Theme preference unavailable:', error);
+        }
+    </script>
 </head>
-<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
+<body class="bg-canvas text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 </body>

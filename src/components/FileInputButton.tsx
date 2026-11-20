@@ -28,7 +28,7 @@ export const FileInputButton: React.FC<FileInputButtonProps> = ({
 }) => (
     <label
         htmlFor={id}
-        className={`inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 has-[:focus-visible]:ring-offset-1 ${className}`}
+        className={`btn btn-ghost btn-sm shrink-0 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent has-[:focus-visible]:ring-offset-2 ${className}`}
     >
         <Icon size={14} />
         {label}

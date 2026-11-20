@@ -12,8 +12,8 @@ const FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * A modal dialog: focus moves in on open, Tab cycles inside, Escape closes, and
- * the element that had focus is restored on close.
+ * A modal dialog: focus moves in on open, Tab cycles inside, Escape closes,
+ * the backdrop dismisses it, and the element that had focus is restored.
  */
 export const ResetModal: React.FC<ResetModalProps> = ({
     isOpen,
@@ -62,8 +62,11 @@ export const ResetModal: React.FC<ResetModalProps> = ({
 
     return (
         <div
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 print-hidden"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 backdrop-blur-sm print-hidden"
             onKeyDown={onKeyDown}
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
         >
             <div
                 ref={panelRef}
@@ -71,20 +74,20 @@ export const ResetModal: React.FC<ResetModalProps> = ({
                 aria-modal="true"
                 aria-labelledby="reset-modal-title"
                 aria-describedby="reset-modal-description"
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-sm"
+                className="w-full max-w-sm rounded-2xl border border-hairline bg-surface p-6 shadow-2xl"
             >
-                <h3 id="reset-modal-title" className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                <h3 id="reset-modal-title" className="text-base font-semibold tracking-tight text-ink">
                     {t('confirmation')}
                 </h3>
-                <p id="reset-modal-description" className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                <p id="reset-modal-description" className="mt-2 text-sm leading-relaxed text-muted">
                     {t('reset_confirmation_text')}
                 </p>
-                <div className="mt-6 flex justify-end gap-3">
+                <div className="mt-6 flex justify-end gap-2">
                     <button
                         type="button"
                         onClick={onClose}
                         data-testid="reset-cancel"
-                        className="px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors"
+                        className="btn btn-ghost"
                     >
                         {t('cancel')}
                     </button>
@@ -92,7 +95,7 @@ export const ResetModal: React.FC<ResetModalProps> = ({
                         type="button"
                         onClick={onReset}
                         data-testid="reset-confirm"
-                        className="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600 transition-colors"
+                        className="btn btn-danger"
                     >
                         {t('yes_reset')}
                     </button>

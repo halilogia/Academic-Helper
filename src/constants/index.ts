@@ -22,7 +22,12 @@ export const babelLanguage = (contentLanguage: Language): string =>
 /** Id of the element handed to html2pdf; see `getPdfOptions`. */
 export const PRINT_STACK_ID = 'print-stack';
 
-export const DEFAULT_LOGO = "https://upload.wikimedia.org/wikipedia/tr/e/e0/Bilecik_%C5%9Eeyh_Edebali_%C3%9Cniversitesi_logosu.jpg";
+/**
+ * Shipped with the app (`public/bilecik-logo.jpg`) instead of hotlinked from
+ * Wikimedia: the remote file 404s, and a same-origin asset also keeps
+ * html2canvas free of cross-origin waits during PDF export.
+ */
+export const DEFAULT_LOGO = "bilecik-logo.jpg";
 
 export const getInitialData = (lang: Language = 'en'): FormData => ({
     headerLine1: 'T.C.',

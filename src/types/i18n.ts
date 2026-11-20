@@ -6,6 +6,10 @@
     download_pdf: string;
     generating: string;
     saved_templates: string;
+    section_document: string;
+    section_pages: string;
+    section_export: string;
+    section_preview: string;
     citation_helper_title: string;
     citation_placeholder: string;
     search: string;

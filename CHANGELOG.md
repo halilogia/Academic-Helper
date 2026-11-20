@@ -4,6 +4,31 @@ Bu dosya tek kaynaktır: **yukarısı** ne yapıldığının dökümü, **aşağ
 
 ## [Unreleased]
 
+### Changed
+- **Minimal premium theme.** The UI now runs on semantic tokens (`--ah-canvas`,
+  `--ah-surface`, `--ah-ink`, `--ah-accent`, …) declared as literal sRGB hex in
+  `src/index.css` and mapped to Tailwind utilities through `@theme inline`. Warm
+  paper canvas, graphite ink, a single pine accent, hairline borders; `.dark`
+  overrides the same names, so the whole app re-themes in one place and the
+  html2canvas palette contract still holds.
+- **Typography split.** UI copy is sans-serif again; the serif stays where it
+  belongs — the printed pages and the citation preview. The useless Google
+  `Times New Roman` webfont import is gone.
+- **Rebuilt layout.** A sticky app bar with exactly one primary action (PDF),
+  a sectioned card stack, template chips instead of a panel, a calmer status
+  line (no pulsing), and a reset dialog that also closes on a backdrop click.
+  The preview now sits directly below the cover editor, not below every panel.
+- **Default logo is bundled.** `public/bilecik-logo.jpg` replaces the Wikimedia
+  hotlink, which 404s and made every cover show "Image Failed to Load"; a
+  same-origin asset also removes the cross-origin wait during PDF export.
+- **Validation feedback** goes through the existing `role="status"` live region
+  instead of `window.alert`, for both the PDF guard and a rejected logo file.
+- **Mobile:** the A4 sheet scrolls inside its card instead of widening the page,
+  the logo row wraps, touch targets grow to 44px, and form fields render at
+  ≥16px so iOS Safari no longer zooms on focus.
+- **No theme flash:** an inline script applies `localStorage.theme` before the
+  first paint.
+
 ### Added
 - **MLA 9 and Chicago 17 citation styles** alongside APA 7, switchable at runtime from the citation panel.
 - **BibTeX (`.bib`) and RIS (`.ris`) export** of the resolved record, ready for LaTeX / Zotero / Mendeley.

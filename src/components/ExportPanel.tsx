@@ -20,8 +20,7 @@ interface ExportPanelProps {
     t: (key: keyof TranslationKeys) => string;
 }
 
-const actionClass =
-    'px-3 py-2 text-xs font-medium rounded-md bg-indigo-600 hover:bg-indigo-700 text-white transition-colors active:scale-95 flex items-center gap-1.5 disabled:bg-gray-400';
+const actionClass = 'btn btn-ghost btn-sm';
 
 /**
  * Everything that leaves the browser: the LaTeX source of the current document
@@ -42,86 +41,92 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
     t
 }) => {
     return (
-        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700" data-testid="export-panel">
-            <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 mr-1">{t('latex_title')}</h3>
-                <button type="button" onClick={onCopyLatex} data-testid="copy-latex" className={actionClass}>
-                    <Icons.Clipboard size={14} />
-                    {t('latex_copy')}
-                </button>
-                <button type="button" onClick={onDownloadLatex} data-testid="download-latex" className={actionClass}>
-                    <Icons.Download size={14} />
-                    {t('latex_download')}
-                </button>
-                {bibliographyMode === 'file' && (
-                    <button
-                        type="button"
-                        onClick={onDownloadReferencesBib}
-                        data-testid="download-references-bib"
-                        className="px-3 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition-colors active:scale-95 flex items-center gap-1.5"
-                    >
-                        <Icons.Download size={14} />
-                        {t('latex_download_bib')}
-                    </button>
-                )}
-            </div>
+        <section className="ui-card" data-testid="export-panel" aria-labelledby="export-title">
+            <h2 id="export-title" className="ui-card-title mb-4">
+                <Icons.Download size={16} className="text-faint" />
+                {t('section_export')}
+            </h2>
 
-            {citeKeys.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="cite-keys">
-                    <label htmlFor="bibliography-mode" className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
-                        {t('latex_bibliography')}
-                    </label>
-                    <select
-                        id="bibliography-mode"
-                        data-testid="bibliography-mode"
-                        value={bibliographyMode}
-                        onChange={(e) => onBibliographyModeChange(e.target.value as BibliographyMode)}
-                        className="px-2 py-1 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        <option value="inline">{t('latex_bibliography_inline')}</option>
-                        <option value="file">{t('latex_bibliography_file')}</option>
-                    </select>
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                        {t('latex_cite_keys')}: <code className="break-all">{citeKeys.join(', ')}</code>
-                    </span>
+            <div className="space-y-4">
+                <div>
+                    <h3 className="ui-section-title mb-2.5">{t('latex_title')}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={onCopyLatex} data-testid="copy-latex" className={actionClass}>
+                            <Icons.Clipboard size={14} />
+                            {t('latex_copy')}
+                        </button>
+                        <button type="button" onClick={onDownloadLatex} data-testid="download-latex" className={actionClass}>
+                            <Icons.Download size={14} />
+                            {t('latex_download')}
+                        </button>
+                        {bibliographyMode === 'file' && (
+                            <button
+                                type="button"
+                                onClick={onDownloadReferencesBib}
+                                data-testid="download-references-bib"
+                                className={actionClass}
+                            >
+                                <Icons.Download size={14} />
+                                {t('latex_download_bib')}
+                            </button>
+                        )}
+                    </div>
+
+                    {citeKeys.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2" data-testid="cite-keys">
+                            <label htmlFor="bibliography-mode" className="text-[11px] font-medium text-muted">
+                                {t('latex_bibliography')}
+                            </label>
+                            <select
+                                id="bibliography-mode"
+                                data-testid="bibliography-mode"
+                                value={bibliographyMode}
+                                onChange={(e) => onBibliographyModeChange(e.target.value as BibliographyMode)}
+                                className="h-8 min-h-0 w-auto py-0 pr-7 pl-2 text-xs font-medium"
+                            >
+                                <option value="inline">{t('latex_bibliography_inline')}</option>
+                                <option value="file">{t('latex_bibliography_file')}</option>
+                            </select>
+                            <span className="text-[11px] text-faint">
+                                {t('latex_cite_keys')}: <code className="break-all font-mono text-muted">{citeKeys.join(', ')}</code>
+                            </span>
+                        </div>
+                    )}
                 </div>
-            )}
 
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-                <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 mr-1">{t('sync_title')}</h3>
-                <button
-                    type="button"
-                    onClick={onDownloadWorkspace}
-                    data-testid="export-workspace"
-                    className={actionClass}
-                >
-                    <Icons.Download size={14} />
-                    {t('sync_export')}
-                </button>
-                <FileInputButton
-                    id="workspace-import-input"
-                    testId="workspace-import-input"
-                    label={t('sync_import')}
-                    Icon={Icons.Upload}
-                    accept={`${WORKSPACE_FILE_SUFFIX},application/json,.json`}
-                    onChange={onImportWorkspace}
-                />
-                <button type="button" onClick={onCopyShareLink} data-testid="copy-share-link" className={actionClass}>
-                    <Icons.Plus size={14} />
-                    {t('sync_share_link')}
-                </button>
-                {canApplyShareLink && (
-                    <button
-                        type="button"
-                        onClick={onApplyShareLink}
-                        data-testid="apply-share-link"
-                        className="px-3 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition-colors active:scale-95"
-                    >
-                        {t('sync_apply_link')}
-                    </button>
-                )}
+                <div className="border-t border-hairline pt-4">
+                    <h3 className="ui-section-title mb-2.5">{t('sync_title')}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={onDownloadWorkspace} data-testid="export-workspace" className={actionClass}>
+                            <Icons.Download size={14} />
+                            {t('sync_export')}
+                        </button>
+                        <FileInputButton
+                            id="workspace-import-input"
+                            testId="workspace-import-input"
+                            label={t('sync_import')}
+                            Icon={Icons.Upload}
+                            accept={`${WORKSPACE_FILE_SUFFIX},application/json,.json`}
+                            onChange={onImportWorkspace}
+                        />
+                        <button type="button" onClick={onCopyShareLink} data-testid="copy-share-link" className={actionClass}>
+                            <Icons.Plus size={14} />
+                            {t('sync_share_link')}
+                        </button>
+                        {canApplyShareLink && (
+                            <button
+                                type="button"
+                                onClick={onApplyShareLink}
+                                data-testid="apply-share-link"
+                                className="btn btn-accent btn-sm"
+                            >
+                                {t('sync_apply_link')}
+                            </button>
+                        )}
+                    </div>
+                    <p className="ui-help mt-2.5">{t('sync_help')}</p>
+                </div>
             </div>
-            <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">{t('sync_help')}</p>
-        </div>
+        </section>
     );
 };

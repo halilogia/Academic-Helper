@@ -105,7 +105,7 @@ export default function App() {
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            window.alert(t('invalid_image_error'));
+            showStatus(t('invalid_image_error'));
             if (fileInputRef.current) fileInputRef.current.value = "";
             return;
         }
@@ -237,29 +237,65 @@ export default function App() {
 
 
     return (
-        <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 font-sans print:bg-white print:p-0">
-            <div className="max-w-6xl mx-auto mb-6 print-hidden">
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-700">
-                    <Header
-                        lang={lang}
-                        contentLanguage={contentLanguage}
-                        setContentLanguage={setContentLanguage}
-                        theme={theme}
-                        isDownloading={isDownloading}
-                        toggleLang={toggleLang}
-                        toggleTheme={toggleTheme}
-                        handleResetClick={() => setIsConfirmModalOpen(true)}
-                        handleSaveTemplate={handleSaveTemplate}
-                        handleDownloadPdf={handleDownloadPdf}
+        <div className="min-h-screen print:bg-white">
+            <Header
+                lang={lang}
+                contentLanguage={contentLanguage}
+                setContentLanguage={setContentLanguage}
+                theme={theme}
+                isDownloading={isDownloading}
+                toggleLang={toggleLang}
+                toggleTheme={toggleTheme}
+                handleResetClick={() => setIsConfirmModalOpen(true)}
+                handleSaveTemplate={handleSaveTemplate}
+                handleDownloadPdf={handleDownloadPdf}
+                t={t}
+            />
+
+            <main className="mx-auto w-full max-w-[1080px] px-4 pb-20 pt-6 sm:px-6 print:p-0">
+                <StatusMessage message={statusMsg} />
+
+                <TemplateManager
+                    templates={templates}
+                    handleLoadTemplate={handleLoadTemplate}
+                    handleDeleteTemplate={handleDeleteTemplate}
+                    t={t}
+                />
+
+                <div className="space-y-5">
+                    <DocumentEditor
+                        formData={formData}
+                        handleChange={handleChange}
+                        logoUrl={logoUrl}
+                        handleLogoUpload={handleLogoUpload}
+                        handleResetLogo={handleResetLogo}
+                        fileInputRef={fileInputRef}
+                        handleApplyPreset={handleApplyUniversityPreset}
                         t={t}
                     />
 
-                    <StatusMessage message={statusMsg} />
+                    <ExtraPages
+                        abstractPage={abstractPage}
+                        tocPage={tocPage}
+                        onToggleAbstract={onToggleAbstract}
+                        onChangeAbstract={onChangeAbstract}
+                        onToggleToc={onToggleToc}
+                        onChangeToc={onChangeToc}
+                        onAddTocItem={onAddTocItem}
+                        onChangeTocItem={onChangeTocItem}
+                        onRemoveTocItem={onRemoveTocItem}
+                        t={t}
+                    />
 
-                    <TemplateManager
-                        templates={templates}
-                        handleLoadTemplate={handleLoadTemplate}
-                        handleDeleteTemplate={handleDeleteTemplate}
+                    <DocumentPreview
+                        formData={formData}
+                        logoUrl={logoUrl}
+                        imgError={imgError}
+                        setImgError={setImgError}
+                        printAreaRef={printAreaRef}
+                        printStackRef={printStackRef}
+                        abstractPage={abstractPage}
+                        tocPage={tocPage}
                         t={t}
                     />
 
@@ -299,44 +335,8 @@ export default function App() {
                         canApplyShareLink={transfer.canApplyShareLink}
                         t={t}
                     />
-
-                    <DocumentEditor
-                        formData={formData}
-                        handleChange={handleChange}
-                        logoUrl={logoUrl}
-                        handleLogoUpload={handleLogoUpload}
-                        handleResetLogo={handleResetLogo}
-                        fileInputRef={fileInputRef}
-                        handleApplyPreset={handleApplyUniversityPreset}
-                        t={t}
-                    />
-
-                    <ExtraPages
-                        abstractPage={abstractPage}
-                        tocPage={tocPage}
-                        onToggleAbstract={onToggleAbstract}
-                        onChangeAbstract={onChangeAbstract}
-                        onToggleToc={onToggleToc}
-                        onChangeToc={onChangeToc}
-                        onAddTocItem={onAddTocItem}
-                        onChangeTocItem={onChangeTocItem}
-                        onRemoveTocItem={onRemoveTocItem}
-                        t={t}
-                    />
                 </div>
-            </div>
-
-            <DocumentPreview
-                formData={formData}
-                logoUrl={logoUrl}
-                imgError={imgError}
-                setImgError={setImgError}
-                printAreaRef={printAreaRef}
-                printStackRef={printStackRef}
-                abstractPage={abstractPage}
-                tocPage={tocPage}
-                t={t}
-            />
+            </main>
 
             <ResetModal
                 isOpen={isConfirmModalOpen}

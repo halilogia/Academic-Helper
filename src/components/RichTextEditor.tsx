@@ -68,8 +68,12 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     };
 
     return (
-        <div className="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus-within:ring-2 focus-within:ring-blue-500">
-            <div role="toolbar" aria-label={t('editor_toolbar')} className="flex flex-wrap gap-1 border-b border-gray-200 dark:border-gray-600 p-1">
+        <div className="overflow-hidden rounded-lg border border-hairline bg-surface transition-shadow focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ah-ring)]">
+            <div
+                role="toolbar"
+                aria-label={t('editor_toolbar')}
+                className="flex flex-wrap items-center gap-0.5 border-b border-hairline bg-surface-soft px-1.5 py-1"
+            >
                 {RICH_TEXT_COMMANDS.map((item) => (
                     <button
                         key={item.id}
@@ -79,14 +83,14 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                         onClick={run(item.command)}
                         aria-label={t(`editor_${item.id}` as keyof TranslationKeys)}
                         title={t(`editor_${item.id}` as keyof TranslationKeys)}
-                        className="px-2 py-1 text-xs font-semibold rounded text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+                        className="grid h-7 w-7 place-items-center rounded text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink"
                     >
                         {item.id === 'bold' ? <strong>B</strong>
                             : item.id === 'italic' ? <em>I</em>
                             : item.id === 'underline' ? <u>U</u>
                             : item.id === 'insertUnorderedList' ? '•'
                             : item.id === 'insertOrderedList' ? '1.'
-                            : <Icons.RotateCcw size={13} />}
+                            : <Icons.RotateCcw size={12} />}
                     </button>
                 ))}
             </div>
@@ -103,7 +107,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 onBlur={emit}
                 data-placeholder={placeholder}
                 style={{ minHeight: `${minRows * 1.5}rem` }}
-                className="w-full px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
+                className="w-full px-3 py-2.5 text-sm leading-relaxed text-ink focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-faint"
             />
         </div>
     );

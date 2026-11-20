@@ -63,9 +63,12 @@ export const ReferenceScanner: React.FC<ReferenceScannerProps> = ({ onAdd, t }) 
     };
 
     return (
-        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700" data-testid="reference-scanner">
-            <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 mr-1">{t('scanner_title')}</h3>
+        <section className="ui-card" data-testid="reference-scanner" aria-labelledby="scanner-title">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+                <h2 id="scanner-title" className="ui-card-title mr-auto">
+                    <Icons.FileText size={16} className="text-faint" />
+                    {t('scanner_title')}
+                </h2>
                 <FileInputButton
                     id="reference-pdf-input"
                     testId="reference-pdf-input"
@@ -79,14 +82,14 @@ export const ReferenceScanner: React.FC<ReferenceScannerProps> = ({ onAdd, t }) 
                         type="button"
                         onClick={add}
                         data-testid="scanner-add"
-                        className="px-3 py-2 text-xs font-medium rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition-colors active:scale-95 flex items-center gap-1.5"
+                        className="btn btn-ghost btn-sm"
                     >
                         <Icons.Plus size={14} />
                         {t('scanner_add', { count: String(found.length) })}
                     </button>
                 )}
             </div>
-            <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{t('scanner_help')}</p>
+            <p className="ui-help">{t('scanner_help')}</p>
             <p role="status" aria-live="polite" className="sr-only">
                 {added > 0 ? t('scanner_added', { count: String(added) }) : ''}
             </p>
@@ -101,25 +104,25 @@ export const ReferenceScanner: React.FC<ReferenceScannerProps> = ({ onAdd, t }) 
                 aria-label={t('scanner_paste')}
                 data-testid="scanner-text"
                 rows={4}
-                className="mt-2 w-full px-3 py-2 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                className="mt-3 font-mono text-xs"
             />
 
             {error && (
-                <p role="alert" className="mt-1 text-[11px] text-red-600 dark:text-red-400" data-testid="scanner-error">
+                <p role="alert" className="mt-2 text-[11px] font-medium text-danger" data-testid="scanner-error">
                     {error}
                 </p>
             )}
 
             {found.length > 0 && (
-                <ul className="mt-2 max-h-32 overflow-y-auto text-[11px] text-gray-600 dark:text-gray-400 space-y-0.5" data-testid="scanner-results">
+                <ul className="mt-2 max-h-32 space-y-0.5 overflow-y-auto text-[11px] text-muted" data-testid="scanner-results">
                     {found.slice(0, 10).map((record) => (
                         <li key={record.sourceId} className="truncate">
                             {record.authors.map((a) => a.family).join(', ') || '—'} · {record.title}
                         </li>
                     ))}
-                    {found.length > 10 && <li>+{found.length - 10}</li>}
+                    {found.length > 10 && <li className="tabular-nums">+{found.length - 10}</li>}
                 </ul>
             )}
-        </div>
+        </section>
     );
 };

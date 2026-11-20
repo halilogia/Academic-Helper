@@ -37,24 +37,24 @@ export const StyleChecker: React.FC<StyleCheckerProps> = ({ text, onFix, t }) =>
                 onClick={() => setOpen((value) => !value)}
                 data-testid="style-checker-toggle"
                 aria-expanded={open}
-                className="flex w-full items-center gap-2 text-left font-medium text-gray-700 dark:text-gray-300"
+                className="flex w-full items-center gap-2 rounded-md py-1 text-left font-medium text-muted transition-colors hover:text-ink"
             >
                 {findings.length === 0
-                    ? <Icons.Check size={14} className="text-emerald-600" />
-                    : <Icons.Edit size={14} className="text-amber-600" />}
+                    ? <Icons.Check size={13} className="text-success" />
+                    : <Icons.Edit size={13} className="text-warning" />}
                 {findings.length === 0 ? t('style_clean') : t('style_issues', { count: String(findings.length) })}
-                <span className="ml-auto text-gray-400">{open ? '\u25BC' : '\u25B6'}</span>
+                <span aria-hidden="true" className="ml-auto text-[10px] text-faint">{open ? '\u25B4' : '\u25BE'}</span>
             </button>
 
             {open && (
                 <div className="mt-2 space-y-1" data-testid="style-checker-body">
-                    {findings.length === 0 && <p className="text-gray-500 dark:text-gray-400">{t('style_clean_hint')}</p>}
+                    {findings.length === 0 && <p className="ui-help">{t('style_clean_hint')}</p>}
                     {findings.slice(0, 20).map((finding, index) => (
                         <p
                             key={`${finding.kind}-${index}`}
-                            className="flex items-start gap-2 text-gray-600 dark:text-gray-400"
+                            className="flex items-start gap-2 text-muted"
                         >
-                            <span className="font-semibold text-amber-700 dark:text-amber-400">
+                            <span className="shrink-0 font-medium text-ink-soft">
                                 {t(labelKey(finding.kind))}
                             </span>
                             <span className="truncate" title={finding.excerpt}>
@@ -63,7 +63,7 @@ export const StyleChecker: React.FC<StyleCheckerProps> = ({ text, onFix, t }) =>
                         </p>
                     ))}
                     {findings.length > 20 && (
-                        <p className="text-gray-500">+{findings.length - 20}</p>
+                        <p className="text-faint tabular-nums">+{findings.length - 20}</p>
                     )}
 
                     {fixable > 0 && (
@@ -71,7 +71,7 @@ export const StyleChecker: React.FC<StyleCheckerProps> = ({ text, onFix, t }) =>
                             type="button"
                             onClick={() => onFix(fixAcademicStyle(text))}
                             data-testid="style-fix"
-                            className="mt-2 rounded-md bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1.5 font-medium text-white transition-colors active:scale-95"
+                            className="btn btn-ghost btn-sm mt-2"
                         >
                             {t('style_fix_button', { count: String(fixable) })}
                         </button>

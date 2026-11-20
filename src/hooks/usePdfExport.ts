@@ -39,7 +39,7 @@ export function usePdfExport({ stackRef, form, lang, t, showStatus }: UsePdfExpo
 
     const handleDownloadPdf = () => {
         if (!isComplete()) {
-            window.alert(t('pdf_validation_error'));
+            showStatus(t('pdf_validation_error'));
             return;
         }
 
