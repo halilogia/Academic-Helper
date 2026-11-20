@@ -2,12 +2,9 @@ import React from 'react';
 import { Icons } from './Icons';
 import { Language } from '../types';
 import { TranslationKeys } from '../i18n';
-import { CONTENT_LANGUAGES } from '../constants';
 
 interface HeaderProps {
     lang: Language;
-    contentLanguage: Language;
-    setContentLanguage: (lang: Language) => void;
     theme: string;
     isDownloading: boolean;
     toggleLang: () => void;
@@ -21,12 +18,11 @@ interface HeaderProps {
 /**
  * A single sticky bar: identity on the left, the one primary action on the
  * right, and everything else as quiet ghost controls. Nothing here competes
- * with the sheet below it.
+ * with the sheet below it. The language button switches the *interface*; the
+ * language of the document lives with the cover fields it fills in.
  */
 export const Header: React.FC<HeaderProps> = ({
     lang,
-    contentLanguage,
-    setContentLanguage,
     theme,
     isDownloading,
     toggleLang,
@@ -59,23 +55,6 @@ export const Header: React.FC<HeaderProps> = ({
                         <Icons.Languages size={14} />
                         {lang === 'tr' ? 'EN' : 'TR'}
                     </button>
-
-                    <label className="flex items-center">
-                        <span className="sr-only">{t('content_language')}</span>
-                        <select
-                            data-testid="content-language"
-                            aria-label={t('content_language')}
-                            value={contentLanguage}
-                            onChange={(e) => setContentLanguage(e.target.value as Language)}
-                            className="h-8 min-h-0 w-auto py-0 pr-7 pl-2 text-xs font-medium"
-                        >
-                            {CONTENT_LANGUAGES.map((entry) => (
-                                <option key={entry.id} value={entry.id}>
-                                    {entry.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
 
                     <button
                         onClick={toggleTheme}

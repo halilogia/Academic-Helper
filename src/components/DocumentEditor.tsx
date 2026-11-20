@@ -1,13 +1,16 @@
 ﻿import React from 'react';
 import { Icons } from './Icons';
 import { InputField } from './InputField';
-import { FormData } from '../types';
+import { FormData, Language } from '../types';
 import { TranslationKeys } from '../i18n';
+import { CONTENT_LANGUAGES } from '../constants';
 import { UNIVERSITY_PRESETS } from '../constants/universityPresets';
 
 interface DocumentEditorProps {
     formData: FormData;
     handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    contentLanguage: Language;
+    onContentLanguageChange: (lang: Language) => void;
     logoUrl: string;
     handleLogoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
     handleResetLogo: () => void;
@@ -23,6 +26,8 @@ const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     formData,
     handleChange,
+    contentLanguage,
+    onContentLanguageChange,
     logoUrl,
     handleLogoUpload,
     handleResetLogo,
@@ -84,7 +89,22 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                 <div className="space-y-3">
                     <SectionTitle>{t('top_section')}</SectionTitle>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <label className="flex flex-col gap-1.5 sm:col-span-2">
+                        <label className="flex flex-col gap-1.5">
+                            <span className="text-xs font-medium text-muted">{t('content_language')}</span>
+                            <select
+                                data-testid="content-language"
+                                aria-label={t('content_language')}
+                                value={contentLanguage}
+                                onChange={(e) => onContentLanguageChange(e.target.value as Language)}
+                            >
+                                {CONTENT_LANGUAGES.map((entry) => (
+                                    <option key={entry.id} value={entry.id}>
+                                        {entry.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="flex flex-col gap-1.5">
                             <span className="text-xs font-medium text-muted">{t('university_preset_label')}</span>
                             <select
                                 data-testid="university-preset"

@@ -240,8 +240,6 @@ export default function App() {
         <div className="min-h-screen print:bg-white">
             <Header
                 lang={lang}
-                contentLanguage={contentLanguage}
-                setContentLanguage={setContentLanguage}
                 theme={theme}
                 isDownloading={isDownloading}
                 toggleLang={toggleLang}
@@ -266,6 +264,8 @@ export default function App() {
                     <DocumentEditor
                         formData={formData}
                         handleChange={handleChange}
+                        contentLanguage={contentLanguage}
+                        onContentLanguageChange={setContentLanguage}
                         logoUrl={logoUrl}
                         handleLogoUpload={handleLogoUpload}
                         handleResetLogo={handleResetLogo}
