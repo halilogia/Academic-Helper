@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#2f5d50"/>
+  <!-- A4 document sheet with folded top-right corner -->
+  <path d="M17 12h21l9 9v31a1.5 1.5 0 0 1-1.5 1.5h-28.5A1.5 1.5 0 0 1 17 52V12Z" fill="#f4f3ef"/>
+  <path d="M38 12l9 9h-7.5A1.5 1.5 0 0 1 38 19.5V12Z" fill="#d3cec2"/>
+  <!-- Typographic cover lines -->
+  <rect x="22" y="25" width="19" height="3.2" rx="0.8" fill="#526e65"/>
+  <rect x="22" y="31" width="13" height="2.4" rx="0.6" fill="#526e65"/>
+  <!-- Graphite fountain pen nib -->
+  <g transform="translate(34 30)">
+    <path d="M11 0 L20 9 L14.5 14.5 L5.5 5.5 Z" fill="#1c1f1b"/>
+    <path d="M4.2 6.8 L13.2 15.8 L9.5 22 L0 25 L3 15.5 Z" fill="#1c1f1b"/>
+    <circle cx="7.4" cy="17.6" r="1.5" fill="#f4f3ef"/>
+    <path d="M0.6 24.4 L6.4 18.6" stroke="#f4f3ef" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+</svg>

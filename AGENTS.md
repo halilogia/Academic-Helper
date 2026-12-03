@@ -131,3 +131,6 @@ not implementation details.
 2. `TASKS.md` must be updated.
 3. The pre-push gate must be verified; then, commit the changes and push to GitHub.
 4. **Type Safety:** Strict TypeScript standards must be maintained; the use of `any` is prohibited.
+
+## Hafıza
+- Oturum başında .agents/memory/MEMORY.md indeksini oku.
