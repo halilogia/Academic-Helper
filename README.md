@@ -1,5 +1,10 @@
 ﻿# Academic Helper: Assignment Cover & Bibliography Generator
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-success?style=flat-square&logo=github)](https://halilogia.github.io/Academic-Helper/)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](package.json)
+[![Vite](https://img.shields.io/badge/Vite-TypeScript-646CFF?style=flat-square&logo=vite&logoColor=white)](package.json)
+
 Academic Helper, akademik standartlara (16-14-12 punto hiyerarşisi, Times New Roman fontu vb.) tam uyumlu ödev kapakları ve APA 7, MLA 9, Chicago 17, IEEE, Harvard, Turabian ve GB/T 7714 formatında kaynakçalar oluşturmanıza olanak tanıyan pratik bir web araç setidir.
 
 Arşivdeki eski monolitik yapısından modern **Vite + React 19 + TypeScript** mimarisine taşınmış, çok dilli destek ve gelişmiş özelliklerle güncellenmiştir.
